@@ -1,15 +1,13 @@
 # The tools of ProjectZTR
 
-ProjectZTR (Zero-To-Revenue, ZTR for short) helps small businesses find their first customers. It is the program: the
+ProjectZTR (Zero-to-Revenue, ZTR for short) helps small businesses find their first customers. It is the program: the
 server, the web pages and the installer. What it can do with the outside world comes from **tools**: finding companies,
 checking email addresses, sending through a service, booking meetings, taking payments and more. This repository,
 `projectztr-modules`, holds them, one folder for each tool.
 
 **You want to use ZTR?** Then you need nothing from here. Install `ProjectZTR`; it is in the same GitHub account as this
-repository. When you ask for a tool there, ZTR downloads that one tool from the releases of this repository, and
-installs it only when its checksum is the one in the list that came with your version of ZTR.
-
-There is no release yet, neither here nor of ProjectZTR. To try ZTR now, build it as the README of ProjectZTR says.
+repository.
+Its installer gets these tools by itself and builds them in.
 
 ## What is in a folder
 
@@ -30,9 +28,9 @@ A tool uses the shared packages of ProjectZTR and runs in its server. So this re
 goes into the folder `tools/` of a checkout of `ProjectZTR`. You need Node 22.12 or newer and pnpm 9.
 
 ```sh
-git clone https://github.com/<account>/ProjectZTR
+git clone https://github.com/aboshamah3/ProjectZTR
 cd ProjectZTR
-git clone https://github.com/<account>/projectztr-modules tools
+git clone https://github.com/aboshamah3/projectztr-modules tools
 pnpm install
 pnpm tools:build                              # builds and packs every tool
 pnpm --filter @ztr/tool-booking typecheck     # the types of one tool
