@@ -1,0 +1,218 @@
+{
+  "manifestVersion": 1,
+  "id": "research-agent",
+  "name": "Research agent",
+  "summary": "Reads the web for what a person's company does and shows short claims, each with the page it came from. The summary is reused for 30 days per company.",
+  "version": "1.2.4",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "write",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "web.search@1"
+  ],
+  "providers": [
+    {
+      "id": "exa",
+      "logo": "logos/exa.svg",
+      "vendor": "exa",
+      "keyUrl": "https://dashboard.exa.ai/api-keys",
+      "bestFor": "Searching the web by meaning, not keywords",
+      "priceNote": "About $0.013 a search, from your Exa credit",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.037
+        },
+        "note": "One search with at most 20 results: $0.007 for the first 10, 10 more x $0.001, and page highlights 20 x $0.001. Research asks for 6 results. Exa names the real cost in its answer.",
+        "billing": "money"
+      },
+      "name": "Exa",
+      "shortName": "Exa",
+      "tagline": "Search the web for facts about a company",
+      "listPrice": { "model": "usage", "amount": 7, "currency": "USD", "unit": "1,000 searches", "url": "https://exa.ai/pricing", "checkedOn": "2026-12-25", "note": "Auto search, the type used here; page text costs extra. $10 of free credit each month." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Search built for AI reading, returns page highlights and its own per-call cost",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.exa.ai"
+      ],
+      "signupUrl": "https://dashboard.exa.ai/"
+    },
+    {
+      "id": "brave-search",
+      "logo": "logos/brave-search.svg",
+      "name": "Brave Search",
+      "shortName": "Brave Search",
+      "tagline": "Research companies with plain web search",
+      "listPrice": { "model": "usage", "amount": 5, "currency": "USD", "unit": "1,000 requests", "url": "https://brave.com/search/api/", "checkedOn": "2026-12-25", "note": "$5 of free credit each month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.search.brave.com"
+      ],
+      "signupUrl": "https://api-dashboard.search.brave.com/register",
+      "keyUrl": "https://api-dashboard.search.brave.com/app/keys",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.005
+        },
+        "note": "One request per call: $5 for 1,000 requests. Brave does not name the cost in its answer.",
+        "billing": "money"
+      }
+    },
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "vendor": "apify",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Google results, with an Apify account you already have",
+      "priceNote": "About $0.005 a search, from your Apify balance",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.01
+        },
+        "note": "At most 2 pages of Google results x $0.0045 and $0.00005 for the start, rounded up to a cent. The run is sent with a $0.50 charge limit, the smallest this Actor takes. Apify names the real cost after the run.",
+        "billing": "money"
+      },
+      "name": "Apify",
+      "shortName": "Apify",
+      "tagline": "Research companies through Google results",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apify.com"
+      ],
+      "signupUrl": "https://console.apify.com/sign-up"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "medium",
+  "actions": [
+    {
+      "id": "research_agent.research",
+      "title": "Research company",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "research_agent.status",
+      "title": "Research status",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "research_agent.claims",
+      "title": "Research claims",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "person.detail.tabs",
+      "id": "research-agent-run",
+      "title": "Research",
+      "group": "data",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "research_agent.status",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Research this company",
+            "action": "research_agent.research",
+            "args": {
+              "personId": "$context.personId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "research-agent-summary",
+      "title": "Research summary",
+      "group": "data",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "research_agent.claims",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "columns": [
+          {
+            "key": "claim",
+            "label": "What the web says"
+          },
+          {
+            "key": "source",
+            "label": "Source",
+            "format": "link"
+          },
+          {
+            "key": "at",
+            "label": "Researched",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Research again",
+            "action": "research_agent.research",
+            "args": {
+              "personId": "$context.personId",
+              "force": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "migrations": "migrations",
+  "limits": {
+    "default": {
+      "perRun": 50,
+      "maxCostUsdPerRun": 0.5
+    }
+  },
+  "events": {
+    "emits": [
+      "research_agent.completed"
+    ],
+    "consumes": [],
+    "timeline": [
+      {
+        "type": "research_agent.completed",
+        "title": "Company researched"
+      }
+    ]
+  },
+  "wizard": {
+    "recommendedFor": [],
+    "order": 60
+  }
+}

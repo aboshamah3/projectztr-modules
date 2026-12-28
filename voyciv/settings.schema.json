@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VoyCiv settings",
+  "type": "object",
+  "properties": {
+    "defaultDailyCap": {
+      "type": "integer",
+      "title": "Emails per day for each sending account",
+      "description": "The starting daily limit of a new sequence, per sending account. Sending hours: ask your assistant, or see Settings, Sending & approvals.",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 30
+    },
+    "apiUrl": {
+      "type": "string",
+      "title": "API address",
+      "description": "Leave empty. Only for a VoyCiv address your server administrator gives you; it must be the host this server was built for.",
+      "pattern": "^https://[^/?#]+(/[^?#]*)?$"
+    }
+  },
+  "additionalProperties": false
+}

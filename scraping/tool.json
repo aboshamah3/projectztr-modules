@@ -1,0 +1,95 @@
+{
+  "manifestVersion": 1,
+  "id": "scraping",
+  "name": "Scraping engine",
+  "summary": "Reads public web pages, such as a prospect's company website, and keeps the text and links for research and personalization. Built in for plain pages; Firecrawl or Apify with your key for pages that need a browser.",
+  "version": "1.2.0",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["page.fetch@1"],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "pricing": { "default": { "maxUsd": 0 }, "note": "Runs inside the product; no vendor charge.", "billing": "none" },
+      "name": "Built-in (plain HTTP)",
+      "shortName": "Built-in reader",
+      "tagline": "Read company websites free, without a key",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "recommendedReason": "Free, no key needed: reads plain web pages, honours robots.txt and refuses private addresses",
+      "auth": { "type": "none" },
+      "egress": ["public:*"],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "firecrawl",
+      "logo": "logos/firecrawl.svg",
+      "pricing": { "default": { "maxUsd": 0.022 }, "note": "One page is 1 credit; a PDF is 1 more for each page read, at most 10. So at most 11 credits x $0.002 (extra credits: $5 for 2,500) = $0.022. A page that cannot be read costs nothing.", "billing": "credits" },
+      "name": "Firecrawl",
+      "shortName": "Firecrawl",
+      "tagline": "Turn any website into clean readable text",
+      "listPrice": { "model": "free_plan", "url": "https://www.firecrawl.dev/pricing", "checkedOn": "2026-12-25", "note": "1,000 credits a month free. Hobby from $19 a month." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["api.firecrawl.dev"],
+      "signupUrl": "https://www.firecrawl.dev/signin/signup",
+      "keyUrl": "https://www.firecrawl.dev/app/api-keys"
+    },
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "pricing": { "default": { "maxUsd": 0.05 }, "note": "One page per run, stopped after 90 seconds: 8 GB x 90 s at $0.20 per GB-hour = $0.04, and up to $0.01 for data. Apify names the real cost after the run.", "billing": "money" },
+      "vendor": "apify",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Reading pages that block simple fetching",
+      "priceNote": "At most about $0.05 a page, from your Apify balance",
+      "name": "Apify Website Content Crawler",
+      "shortName": "Apify",
+      "tagline": "Read websites that block simple fetching",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["api.apify.com"],
+      "signupUrl": "https://console.apify.com/sign-up"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "low",
+  "limits": { "default": { "perDay": 2000, "perRun": 200 } },
+  "actions": [
+    { "id": "scraping.fetch", "title": "Fetch a web page", "effects": ["write", "spend"] },
+    { "id": "scraping.fetch_person_website", "title": "Fetch a person's company website", "effects": ["write", "spend"] },
+    { "id": "scraping.website", "title": "Company website", "effects": ["read"] }
+  ],
+  "ui": [
+    {
+      "slot": "person.detail.tabs",
+      "id": "scraping-website",
+      "title": "Website",
+      "group": "data",
+      "view": {
+        "type": "detail",
+        "source": { "action": "scraping.website", "args": { "personId": "$context.personId" } },
+        "fields": [
+          { "key": "domain", "label": "Domain" },
+          { "key": "url", "label": "Page", "format": "link" },
+          { "key": "title", "label": "Title" },
+          { "key": "excerpt", "label": "Text" },
+          { "key": "status", "label": "HTTP status" },
+          { "key": "linkCount", "label": "Links" },
+          { "key": "provider", "label": "Fetched with" },
+          { "key": "fetchedAt", "label": "Fetched", "format": "date" },
+          { "key": "state", "label": "State", "format": "badge" }
+        ]
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-agency-local"], "order": 30 }
+}

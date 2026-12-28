@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 1,
+  "id": "email",
+  "name": "Email",
+  "summary": "Sends one-to-one email from your own mailboxes (SMTP/IMAP with an app password, Gmail or Microsoft 365) and reads the replies into the inbox. Every message passes the approval gate.",
+  "version": "1.1.2",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["message.send@1"],
+  "providers": [
+    {
+      "id": "smtp",
+      "logo": "logos/smtp.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Sends through your own mailbox; no charge per message." },
+      "name": "Your mailbox (SMTP/IMAP with an app password)",
+      "shortName": "Your mailbox",
+      "tagline": "Send and receive email from your own mailbox",
+      "listPrice": { "model": "included", "note": "Uses your own mailbox." },
+      "mode": "code",
+      "auth": { "type": "none" },
+      "egress": [],
+      "recommended": true,
+      "recommendedReason": "No extra account or cost: it uses the mailbox you have, with an app password"
+    },
+    {
+      "id": "gmail",
+      "logo": "logos/gmail.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Sends through your own Google mailbox; no charge per message. Google lets a personal account send 500 emails a day, a Google Workspace account 2,000." },
+      "name": "Gmail API",
+      "shortName": "Gmail",
+      "tagline": "Send and read email with your Gmail account",
+      "listPrice": { "model": "free", "note": "The Gmail API has no charge; you use your Google account." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": { "client_id": { "type": "string" }, "client_secret": { "type": "string" } },
+          "required": ["client_id", "client_secret"]
+        }
+      },
+      "egress": ["oauth2.googleapis.com", "gmail.googleapis.com"],
+      "signupUrl": "https://console.cloud.google.com/apis/credentials",
+      "keyUrl": "https://console.cloud.google.com/apis/credentials"
+    },
+    {
+      "id": "microsoft-graph",
+      "logo": "logos/microsoft-graph.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Sends through your own Microsoft mailbox; no charge per message. Microsoft lets a business mailbox write to 10,000 recipients a day." },
+      "name": "Microsoft Graph",
+      "shortName": "Microsoft 365",
+      "tagline": "Send and read email through Microsoft 365",
+      "listPrice": { "model": "included", "note": "Part of your Microsoft 365 plan." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "client_id": { "type": "string" },
+            "client_secret": { "type": "string" },
+            "tenant_id": { "type": "string" }
+          },
+          "required": ["client_id", "client_secret"]
+        }
+      },
+      "egress": ["login.microsoftonline.com", "graph.microsoft.com"],
+      "signupUrl": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade",
+      "keyUrl": "https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "risk": "medium",
+  "actions": [
+    { "id": "email.mailboxes.list", "title": "Mailboxes", "effects": ["read"] },
+    { "id": "email.status", "title": "Email status", "effects": ["read"] },
+    { "id": "email.mailboxes.check", "title": "Check mailbox", "effects": ["write"] }
+  ],
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "email-status",
+      "title": "Email status",
+      "view": {
+        "type": "status",
+        "source": { "action": "email.status" },
+        "stateKey": "state",
+        "messageKey": "message"
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "email-mailboxes",
+      "title": "Mailboxes",
+      "view": {
+        "type": "table",
+        "source": { "action": "email.mailboxes.list" },
+        "columns": [
+          { "key": "address", "label": "Mailbox" },
+          { "key": "provider", "label": "Connected with" },
+          { "key": "status", "label": "Status", "format": "badge" },
+          { "key": "dailyCap", "label": "Daily cap" },
+          { "key": "lastError", "label": "Last problem" },
+          { "key": "checkedAt", "label": "Checked", "format": "date" }
+        ],
+        "rowActions": [{ "label": "Check now", "action": "email.mailboxes.check", "args": { "id": "$row.id" } }]
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-saas", "b2b-agency-local", "b2b-freelancer", "b2b-other"], "order": 5 }
+}

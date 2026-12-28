@@ -1,0 +1,125 @@
+{
+  "manifestVersion": 1,
+  "id": "analytics",
+  "name": "Analytics and attribution",
+  "summary": "Shows how many people you sourced, contacted, got replies from, booked and won, by campaign and by where they came from, using your own activity log.",
+  "version": "1.2.1",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "automate",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in",
+      "shortName": "Built-in analytics",
+      "tagline": "See which campaigns and sources get replies",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "recommendedReason": "Reads your own activity log on your server; no key and nothing leaves it",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; no vendor charge."
+      }
+    },
+    {
+      "id": "umami",
+      "logo": "logos/umami.svg",
+      "name": "Umami (your own instance)",
+      "shortName": "Umami",
+      "tagline": "Check that ZTR can reach your Umami server",
+      "listPrice": { "model": "free", "note": "Your own server is free (3.4 or newer for API keys). Umami Cloud needs Pro, $20 a month, for the API." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "public:*"
+      ],
+      "baseUrlSetting": "umamiUrl",
+      "signupUrl": "https://umami.is/",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Your own Umami instance or plan; no charge per call."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "low",
+  "actions": [
+    {
+      "id": "analytics.stats",
+      "title": "Outreach numbers",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "analytics.funnel",
+      "title": "Funnel",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "analytics.breakdown",
+      "title": "Funnel by campaign or source",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "analytics.summary",
+      "title": "Insights summary",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "analytics-campaign-funnel",
+      "title": "Results",
+      "view": {
+        "type": "funnel",
+        "source": {
+          "action": "analytics.funnel",
+          "args": {
+            "days": 30,
+            "campaignId": "$context.campaignId"
+          }
+        },
+        "stepsKey": "steps",
+        "labelKey": "label",
+        "valueKey": "count"
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 90
+  }
+}

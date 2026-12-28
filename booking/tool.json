@@ -1,0 +1,160 @@
+{
+  "manifestVersion": 1,
+  "id": "booking",
+  "name": "Meeting booking",
+  "summary": "Sends each person a link to book a meeting with you; when they book, their outreach stops and they move to the Meeting booked stage.",
+  "version": "1.4.0",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "book",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["calendar.book@1"],
+  "providers": [
+    {
+      "id": "cal-com",
+      "logo": "logos/cal-com.png",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Part of your Cal.com plan, also the free one; no charge per link or booking." },
+      "name": "Cal.com",
+      "shortName": "Cal.com",
+      "tagline": "Let people pick a time that suits you both",
+      "listPrice": { "model": "free_plan", "url": "https://cal.com/pricing", "checkedOn": "2026-12-25", "note": "Free for one user. Teams from $16 per user a month." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Free for one user with signed booking webhooks; people pick a time without back-and-forth",
+      "auth": { "type": "api_key" },
+      "egress": ["api.cal.com"],
+      "signupUrl": "https://app.cal.com/signup",
+      "keyUrl": "https://app.cal.com/settings/developer/api-keys"
+    },
+    {
+      "id": "calendly",
+      "logo": "logos/calendly.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Part of your Calendly plan, also the free one; no charge per link or booking." },
+      "name": "Calendly",
+      "shortName": "Calendly",
+      "tagline": "Send your Calendly link and track bookings",
+      "listPrice": { "model": "free_plan", "url": "https://calendly.com/pricing", "checkedOn": "2026-12-25", "note": "Standard from $10 per seat a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": { "access_token": { "type": "string", "title": "Personal access token", "description": "In Calendly: Integrations, API and webhooks, Personal access tokens. It needs the scope users:read." } },
+          "required": ["access_token"]
+        }
+      },
+      "egress": ["api.calendly.com"],
+      "signupUrl": "https://calendly.com/signup",
+      "keyUrl": "https://calendly.com/integrations/api_webhooks"
+    },
+    {
+      "id": "builtin-freebusy",
+      "logo": "logos/builtin-freebusy.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Free: it reads your own calendar." },
+      "name": "Your Google or Microsoft calendar",
+      "shortName": "Your calendar",
+      "tagline": "Offer free times from your own calendar",
+      "listPrice": { "model": "included", "note": "Uses your own calendar." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": { "calendar_address": { "type": "string", "title": "Private calendar address", "description": "Google Calendar: Settings, your calendar, Integrate calendar, Secret address in iCal format. Outlook on the web: Settings, Calendar, Shared calendars, Publish a calendar, ICS link." } },
+          "required": ["calendar_address"]
+        }
+      },
+      "egress": ["calendar.google.com", "outlook.office365.com", "outlook.live.com"],
+      "signupUrl": "https://support.google.com/calendar/answer/37648"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "low",
+  "events": {
+    "emits": [
+      "booking.booked",
+      "booking.cancelled",
+      "booking.needs_deal"
+    ],
+    "consumes": [
+      "webhook.received"
+    ],
+    "timeline": [
+      {
+        "type": "booking.booked",
+        "title": "Meeting booked for {{startsAt}}",
+        "link": "deal"
+      },
+      {
+        "type": "booking.cancelled",
+        "title": "Meeting cancelled"
+      },
+      {
+        "type": "booking.needs_deal",
+        "title": "Meeting booked; which deal it is for is not picked yet"
+      }
+    ]
+  },
+  "webhooks": [
+    { "slug": "booking.cal-com", "verify": "hmac-sha256" },
+    { "slug": "booking.calendly", "verify": "calendly-signature" }
+  ],
+  "actions": [
+    { "id": "booking.link", "title": "Booking link", "effects": ["write"] },
+    { "id": "booking.list", "title": "Bookings", "effects": ["read"] },
+    { "id": "booking.status", "title": "Booking status", "effects": ["read"] },
+    { "id": "booking.record", "title": "Record a meeting", "effects": ["write"] },
+    { "id": "booking.assign_deal", "title": "Pick the deal for a meeting", "effects": ["write"] },
+    { "id": "booking.pending_deals", "title": "Meetings waiting for a deal", "effects": ["read"] }
+  ],
+  "ui": [
+    {
+      "slot": "today.cards",
+      "id": "booking-needs-deal",
+      "title": "A meeting was booked. Which deal is it for?",
+      "view": {
+        "type": "table",
+        "source": { "action": "booking.pending_deals", "args": { "limit": 20 } },
+        "columns": [
+          { "key": "startsAt", "label": "When", "format": "date" },
+          { "key": "attendee", "label": "Booked by" },
+          { "key": "dealTitle", "label": "Deal" }
+        ],
+        "rowActions": [
+          { "label": "This deal", "action": "booking.assign_deal", "args": { "bookingId": "$row.bookingId", "dealId": "$row.dealId" } }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "booking-status",
+      "title": "Meeting booking",
+      "view": {
+        "type": "status",
+        "source": { "action": "booking.status" },
+        "stateKey": "state",
+        "messageKey": "message"
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "booking-bookings",
+      "title": "Bookings",
+      "group": "deals",
+      "view": {
+        "type": "table",
+        "source": { "action": "booking.list", "args": { "personId": "$context.personId", "limit": 50 } },
+        "columns": [
+          { "key": "startsAt", "label": "When", "format": "date" },
+          { "key": "title", "label": "Meeting" },
+          { "key": "status", "label": "Status", "format": "badge" },
+          { "key": "provider", "label": "Booked with" }
+        ]
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-saas", "b2b-agency-local"], "order": 70 }
+}

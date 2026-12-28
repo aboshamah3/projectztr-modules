@@ -1,0 +1,379 @@
+{
+  "manifestVersion": 1,
+  "id": "crm-sync",
+  "name": "CRM sync",
+  "summary": "Keeps your contacts in step with HubSpot, Attio, Pipedrive or your own Twenty, both ways, without ever undoing an unsubscribe.",
+  "version": "1.3.1",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "sync",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "crm.sync@1"
+  ],
+  "providers": [
+    {
+      "id": "hubspot",
+      "logo": "logos/hubspot.svg",
+      "name": "HubSpot",
+      "shortName": "HubSpot",
+      "tagline": "Keep contacts the same here and in HubSpot",
+      "listPrice": { "model": "free_plan", "url": "https://www.hubspot.com/pricing/crm", "checkedOn": "2026-12-25", "note": "Free for up to 2 users and 1,000 contacts. Starter from $20 per seat a month." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Free for 2 users and 1,000 contacts, with a service key you make in HubSpot",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "api_key": { "type": "string", "title": "Service key", "description": "In HubSpot: Development, Keys, Service keys, Create service key. Allow crm.objects.contacts.read and crm.objects.contacts.write." }
+          },
+          "required": ["api_key"]
+        }
+      },
+      "egress": [
+        "api.hubapi.com"
+      ],
+      "signupUrl": "https://app.hubspot.com/signup-hubspot/crm",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    },
+    {
+      "id": "attio",
+      "logo": "logos/attio.svg",
+      "name": "Attio",
+      "shortName": "Attio",
+      "tagline": "Send contacts to Attio and get changes back",
+      "listPrice": { "model": "free_plan", "url": "https://attio.com/pricing", "checkedOn": "2026-12-25", "note": "Free for up to 3 seats. Plus from €45 a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "api_key": { "type": "string", "title": "Access token", "description": "In Attio: Workspace settings, Developers, a new access token that may read and write records and read the object configuration." }
+          },
+          "required": ["api_key"]
+        }
+      },
+      "egress": [
+        "api.attio.com"
+      ],
+      "signupUrl": "https://app.attio.com/welcome/sign-in",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    },
+    {
+      "id": "pipedrive",
+      "logo": "logos/pipedrive.png",
+      "name": "Pipedrive",
+      "shortName": "Pipedrive",
+      "tagline": "Keep people in Pipedrive and here in step",
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "api_key": { "type": "string", "title": "API token", "description": "In Pipedrive: Personal preferences, API." }
+          },
+          "required": ["api_key"]
+        }
+      },
+      "egress": [
+        "api.pipedrive.com"
+      ],
+      "signupUrl": "https://www.pipedrive.com/en/register",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    },
+    {
+      "id": "twenty",
+      "logo": "logos/twenty.svg",
+      "name": "Twenty (your instance)",
+      "shortName": "Twenty",
+      "tagline": "Keep contacts in step with your own Twenty",
+      "listPrice": { "model": "free", "note": "Self-hosted, open source." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "api_key": { "type": "string", "title": "API key", "description": "In your Twenty: Settings, APIs, Create API key. Enter the address of your Twenty as well." }
+          },
+          "required": ["api_key"]
+        }
+      },
+      "egress": [
+        "public:*"
+      ],
+      "baseUrlSetting": "twentyUrl",
+      "signupUrl": "https://twenty.com/",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "limits": {
+    "default": {
+      "perRun": 500
+    }
+  },
+  "events": {
+    "emits": [
+      "crm_sync.pulled",
+      "crm_sync.pushed"
+    ],
+    "consumes": []
+  },
+  "actions": [
+    {
+      "id": "crm_sync.pull",
+      "title": "Pull changes from the CRM",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "crm_sync.push",
+      "title": "Push changes to the CRM",
+      "effects": [
+        "write",
+        "discloses_pii"
+      ]
+    },
+    {
+      "id": "crm_sync.status",
+      "title": "CRM sync status",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "crm_sync.links",
+      "title": "CRM link per contact",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "crm_sync.mappings.list",
+      "title": "CRM field mapping",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "crm_sync.mappings.update",
+      "title": "Save CRM field mapping",
+      "effects": [
+        "admin"
+      ]
+    },
+    {
+      "id": "crm_sync.settings.update",
+      "title": "CRM sync settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "person.list.columns",
+      "id": "crm-sync-column",
+      "title": "CRM",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "crm_sync.links",
+          "args": {
+            "personIds": "$context.personIds"
+          }
+        },
+        "columns": [
+          {
+            "key": "label",
+            "label": "CRM",
+            "format": "badge"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "people.bulk_actions",
+      "id": "crm-sync-push",
+      "title": "Push to CRM",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "crm_sync.status"
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Push selected to CRM",
+            "action": "crm_sync.push",
+            "args": {
+              "personIds": "$context.personIds"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "crm-sync-status",
+      "title": "CRM sync",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "crm_sync.status"
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Pull now",
+            "action": "crm_sync.pull",
+            "args": {}
+          },
+          {
+            "label": "Push now",
+            "action": "crm_sync.push",
+            "args": {}
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "crm-sync-mapping",
+      "title": "CRM field mapping",
+      "view": {
+        "type": "form",
+        "action": "crm_sync.mappings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "email": {
+              "type": "string",
+              "title": "Email (links contacts): CRM property"
+            },
+            "firstName": {
+              "type": "string",
+              "title": "First name: CRM property"
+            },
+            "lastName": {
+              "type": "string",
+              "title": "Last name: CRM property"
+            },
+            "title": {
+              "type": "string",
+              "title": "Job title: CRM property"
+            },
+            "company": {
+              "type": "string",
+              "title": "Company: CRM property"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone: CRM property"
+            },
+            "suppressed": {
+              "type": "string",
+              "title": "Opted out (suppression only flows to opted out): CRM property"
+            },
+            "direction": {
+              "type": "string",
+              "title": "Sync direction",
+              "enum": [
+                "both",
+                "pull",
+                "push"
+              ],
+              "default": "both"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Leave every field empty to use the CRM's standard mapping (see crm_sync.mappings.list)."
+        },
+        "submitLabel": "Save mapping"
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "crm-sync-settings",
+      "title": "CRM sync settings",
+      "view": {
+        "type": "form",
+        "action": "crm_sync.settings.update",
+        "schema": {
+          "type": "object",
+          "required": [
+            "providerId"
+          ],
+          "properties": {
+            "providerId": {
+              "type": "string",
+              "title": "CRM",
+              "enum": [
+                "hubspot",
+                "attio",
+                "pipedrive",
+                "twenty"
+              ],
+              "default": "hubspot"
+            },
+            "twentyUrl": {
+              "type": "string",
+              "title": "Twenty address (only for Twenty), for example https://crm.example.com"
+            },
+            "hubspotProperties": {
+              "type": "string",
+              "title": "Extra HubSpot contact properties to read (comma separated, HubSpot only)"
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local"
+    ],
+    "order": 80
+  }
+}

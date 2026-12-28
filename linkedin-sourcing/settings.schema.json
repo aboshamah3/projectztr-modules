@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LinkedIn sourcing settings",
+  "type": "object",
+  "properties": {
+    "maxRecordsPerRun": {
+      "type": "integer",
+      "title": "Most profiles one search may fetch",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 100
+    },
+    "apifyActorId": {
+      "type": "string",
+      "title": "Apify Actor for logged-out LinkedIn profile search (owner/name)",
+      "default": "harvestapi/linkedin-profile-search"
+    },
+    "brightDataDatasetId": {
+      "type": "string",
+      "title": "Bright Data dataset id, only for the Bright Data option (empty: its LinkedIn people dataset)"
+    },
+    "maxCostUsdPerRun": {
+      "type": "number",
+      "title": "Most one post-engagers search may cost (USD)",
+      "minimum": 0.01,
+      "maximum": 25,
+      "default": 5
+    }
+  },
+  "additionalProperties": false
+}

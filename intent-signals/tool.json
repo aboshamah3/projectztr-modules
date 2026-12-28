@@ -1,0 +1,310 @@
+{
+  "manifestVersion": 1,
+  "id": "intent-signals",
+  "name": "Intent and signals",
+  "summary": "Watch for buying signals such as a company hiring for a role or adopting a technology, and add them to a person's intent score.",
+  "version": "1.3.7",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "signal.watch@1"
+  ],
+  "providers": [
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "vendor": "apify",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Finding companies that are hiring",
+      "priceNote": "Billed by Apify per run, from your Apify balance",
+      "pricing": {
+        "default": {
+          "maxUsd": 5
+        },
+        "methods": {
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "Only a start costs money: about $0.006 for a job post, and at most the cost limit of the watch, which goes to Apify as maxTotalChargeUsd ($5 without one). Reading and stopping a run are free.",
+        "billing": "money"
+      },
+      "name": "Apify",
+      "shortName": "Apify",
+      "tagline": "Find companies that are hiring on Indeed",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Pay-per-result job posts from Indeed; each run stops at your cost limit",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apify.com"
+      ],
+      "signupUrl": "https://console.apify.com/sign-up"
+    },
+    {
+      "id": "exa",
+      "logo": "logos/exa.svg",
+      "vendor": "exa",
+      "keyUrl": "https://dashboard.exa.ai/api-keys",
+      "bestFor": "Spotting news and hiring signals across the web",
+      "priceNote": "Billed by Exa per search",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.4
+        },
+        "methods": {
+          "start": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One search for each keyword: $0.007 with 10 results, $0.001 for each result above 10 and $0.001 for the text of each result. Dearest: 9 keywords with 23 results, 9 x $0.043 = $0.387. Later polls read what is stored and are free.",
+        "billing": "money"
+      },
+      "name": "Exa",
+      "shortName": "Exa",
+      "tagline": "Spot news and hiring signals across the web",
+      "listPrice": { "model": "usage", "amount": 7, "currency": "USD", "unit": "1,000 searches", "url": "https://exa.ai/pricing", "checkedOn": "2026-12-25", "note": "Auto search, the type used here; page text costs extra. $10 of free credit each month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.exa.ai"
+      ],
+      "signupUrl": "https://dashboard.exa.ai/"
+    },
+    {
+      "id": "builtwith",
+      "logo": "logos/builtwith.png",
+      "name": "BuiltWith",
+      "shortName": "BuiltWith",
+      "tagline": "Find companies by the technology they use",
+      "listPrice": { "model": "subscription", "amount": 295, "currency": "USD", "unit": "mo", "url": "https://builtwith.com/plans", "checkedOn": "2026-12-25" },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.builtwith.com"
+      ],
+      "signupUrl": "https://builtwith.com/signup",
+      "pricing": {
+        "default": {
+          "maxUsd": 1
+        },
+        "methods": {
+          "start": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One request for each keyword, counted as one API credit: 20 x $0.0495 (2,000 credits for $99) = $0.99. We could not check this: BuiltWith shows the credits a list request takes only in your account. Later polls read what is stored and are free.",
+        "billing": "credits"
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "low",
+  "limits": {
+    "default": {
+      "perRun": 200,
+      "maxCostUsdPerRun": 5
+    }
+  },
+  "events": {
+    "emits": [
+      "signal.recorded",
+      "intent_signals.watch_started",
+      "intent_signals.signal_found"
+    ],
+    "consumes": [],
+    "timeline": [
+      {
+        "type": "signal.recorded",
+        "title": "Signal: {{title}}"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "intent_signals.watches.create",
+      "title": "Watch for buying signals",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "intent_signals.watches.refresh",
+      "title": "Fetch new signals",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "intent_signals.watches.list",
+      "title": "Signal watches",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "intent_signals.signals.list",
+      "title": "Signals",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "intent_signals.signals.attach",
+      "title": "Attach a signal to a person",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "intent_signals.score",
+      "title": "Intent from signals",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "intent_signals.settings.update",
+      "title": "Intent and signals settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "prospecting": {
+    "sources": [
+      {
+        "id": "signals",
+        "title": "Buying signals",
+        "mode": "watch",
+        "resultKind": "signal",
+        "count": "none",
+        "actions": {
+          "start": "intent_signals.watches.create",
+          "runs": "intent_signals.watches.list",
+          "results": "intent_signals.signals.list"
+        },
+        "filtersSchemaRef": "schemas/filters.json",
+        "columns": [
+          {
+            "key": "kind",
+            "label": "Signal",
+            "format": "badge"
+          },
+          {
+            "key": "company",
+            "label": "Company"
+          },
+          {
+            "key": "url",
+            "label": "Link",
+            "format": "link"
+          },
+          {
+            "key": "at",
+            "label": "Seen",
+            "format": "date"
+          }
+        ]
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "person.detail.tabs",
+      "id": "intent-signals-timeline",
+      "title": "Signals",
+      "group": "data",
+      "view": {
+        "type": "timeline",
+        "source": {
+          "action": "intent_signals.signals.list",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "atKey": "at",
+        "titleKey": "title",
+        "bodyKey": "body"
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "intent-signals-settings",
+      "title": "Intent and signals settings",
+      "view": {
+        "type": "form",
+        "action": "intent_signals.settings.update",
+        "schema": {
+          "type": "object",
+          "required": [
+            "providerId"
+          ],
+          "properties": {
+            "providerId": {
+              "type": "string",
+              "title": "Provider",
+              "enum": [
+                "apify",
+                "exa",
+                "builtwith"
+              ],
+              "default": "apify"
+            },
+            "maxCostUsdPerRun": {
+              "type": "number",
+              "title": "Most one run may cost (USD)",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "default": 5
+            },
+            "hiringActorId": {
+              "type": "string",
+              "title": "Apify hiring Actor (owner/name), Apify only",
+              "default": "misceres/indeed-scraper"
+            },
+            "technologyActorId": {
+              "type": "string",
+              "title": "Apify Actor that finds websites by technology (owner/name), Apify only",
+              "default": "canadesk/builtwith"
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local"
+    ],
+    "order": 70
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "manifestVersion": 1,
+  "id": "__ID__",
+  "name": "__NAME__",
+  "summary": "__NAME__ tool. Replace this summary with one sentence a business owner understands.",
+  "version": "1.0.0",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "__PROVIDER_ID__",
+      "name": "__PROVIDER_NAME__",
+      "mode": "code",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "recommended": true,
+      "tagline": "Say what it does for a person, verb first",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Replace with the most one call may cost: maxUsd per method, 0 for free."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "low",
+  "actions": [
+    {
+      "id": "__ACTION_PREFIX__.ping",
+      "title": "__NAME__ status",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": []
+}

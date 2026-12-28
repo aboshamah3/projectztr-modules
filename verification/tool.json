@@ -1,0 +1,263 @@
+{
+  "manifestVersion": 1,
+  "id": "verification",
+  "name": "Verification",
+  "summary": "Checks email addresses before you send: built-in syntax, MX, disposable and role checks, or MillionVerifier and Hunter with your key. Invalid addresses are blocked by the gate.",
+  "version": "1.4.1",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "find-emails",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "email.verify@1"
+  ],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in checks",
+      "shortName": "Built-in checks",
+      "tagline": "Catch typos and dead domains before sending",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; no vendor charge."
+      }
+    },
+    {
+      "id": "millionverifier",
+      "logo": "logos/millionverifier.png",
+      "name": "MillionVerifier",
+      "shortName": "MillionVerifier",
+      "tagline": "Check email addresses before you send",
+      "listPrice": { "model": "usage", "amount": 39, "currency": "USD", "unit": "10,000 checks", "url": "https://www.millionverifier.com/", "checkedOn": "2026-12-25", "note": "Credits never expire; 100 free credits." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.millionverifier.com"
+      ],
+      "recommended": true,
+      "recommendedReason": "Lowest cost per check with catch-all detection",
+      "signupUrl": "https://app.millionverifier.com/signup",
+      "keyUrl": "https://app.millionverifier.com/api",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.0039
+        },
+        "note": "One address per call, 1 credit; none when MillionVerifier cannot tell (catch-all or unknown). $39 for 10,000 credits, $0.0039 each."
+      }
+    },
+    {
+      "id": "hunter",
+      "logo": "logos/hunter.png",
+      "vendor": "hunter",
+      "keyUrl": "https://hunter.io/api-keys",
+      "bestFor": "Checking an email address is real before you send",
+      "priceNote": "Uses credits from your Hunter plan",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.015
+        },
+        "note": "One address per call, half a credit when Hunter has an answer. Starter: EUR 49 for 2,000 credits, about $0.03 each, so $0.015 a check."
+      },
+      "name": "Hunter",
+      "shortName": "Hunter",
+      "tagline": "Check that an email address really exists",
+      "listPrice": { "model": "subscription", "amount": 49, "currency": "EUR", "unit": "mo", "url": "https://hunter.io/pricing", "checkedOn": "2026-12-25", "note": "Starter plan. A free plan with 50 credits a month exists." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.hunter.io"
+      ],
+      "license": "MIT",
+      "signupUrl": "https://hunter.io/users/sign_up"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "low",
+  "limits": {
+    "default": {
+      "perRun": 1000
+    }
+  },
+  "events": {
+    "emits": [
+      "verification.checked",
+      "verification.list_checked",
+      "verification.import_checked"
+    ],
+    "consumes": [
+      "import.completed"
+    ],
+    "timeline": [
+      {
+        "type": "verification.checked",
+        "title": "Email checked: {{result}}"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "verification.verify",
+      "title": "Verify email address",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "verification.verify_list",
+      "title": "Verify a list",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "verification.results.list",
+      "title": "Verification results",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "verification.email_statuses",
+      "title": "Email status per contact",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "verification.settings.update",
+      "title": "Verification settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "person.list.columns",
+      "id": "verification-column",
+      "title": "Email status",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "verification.email_statuses",
+          "args": {
+            "personIds": "$context.personIds"
+          }
+        },
+        "columns": [
+          {
+            "key": "label",
+            "label": "Email status",
+            "format": "badge"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "verification-results",
+      "title": "Verification",
+      "group": "data",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "verification.results.list",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "columns": [
+          {
+            "key": "email",
+            "label": "Email"
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "format": "badge"
+          },
+          {
+            "key": "reason",
+            "label": "Reason"
+          },
+          {
+            "key": "provider",
+            "label": "Provider"
+          },
+          {
+            "key": "checkedAt",
+            "label": "Checked",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Re-verify",
+            "action": "verification.verify",
+            "args": {
+              "contactPointId": "$row.contactPointId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "verification-settings",
+      "title": "Verification settings",
+      "view": {
+        "type": "form",
+        "action": "verification.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "verifyOnImport": {
+              "type": "boolean",
+              "title": "Verify on import",
+              "default": false
+            },
+            "skipRoleAddresses": {
+              "type": "boolean",
+              "title": "Skip role addresses",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 10
+  }
+}

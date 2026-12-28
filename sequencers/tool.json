@@ -1,0 +1,141 @@
+{
+  "manifestVersion": 1,
+  "id": "sequencers",
+  "name": "Cold Email",
+  "summary": "Cold email: runs your reviewed sequences on VoyCiv, which comes with it, or on Instantly, Smartlead or lemlist, and reports every send, reply and bounce back here.",
+  "version": "1.1.3",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "sequence.run@1"
+  ],
+  "providers": [
+    {
+      "id": "instantly",
+      "logo": "logos/instantly.png",
+      "name": "Instantly",
+      "shortName": "Instantly",
+      "tagline": "Send cold email campaigns from many inboxes",
+      "listPrice": { "model": "subscription", "amount": 47, "currency": "USD", "unit": "mo", "url": "https://instantly.ai/pricing", "checkedOn": "2026-12-25", "note": "Growth plan, billed monthly; it includes the API." },
+      "mode": "api",
+      "recommended": true,
+      "vendor": "instantly",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.instantly.ai"
+      ],
+      "signupUrl": "https://instantly.ai",
+      "keyUrl": "https://app.instantly.ai/app/settings/integrations",
+      "bestFor": "Sending sequences from many mailboxes with built-in warm-up",
+      "priceNote": "Needs a paid Instantly plan (Growth or above, about $47 a month). Instantly sets the price.",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "No call costs anything: sending is part of your paid plan with the vendor."
+      }
+    },
+    {
+      "id": "smartlead",
+      "logo": "logos/smartlead.png",
+      "name": "Smartlead",
+      "shortName": "Smartlead",
+      "tagline": "Send email sequences from many mailboxes",
+      "listPrice": { "model": "subscription", "amount": 94, "currency": "USD", "unit": "mo", "url": "https://www.smartlead.ai/pricing", "checkedOn": "2026-12-25", "note": "Pro plan; this integration needs API access, which Base lacks." },
+      "mode": "api",
+      "vendor": "smartlead",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "server.smartlead.ai"
+      ],
+      "signupUrl": "https://www.smartlead.ai",
+      "keyUrl": "https://app.smartlead.ai",
+      "bestFor": "Sending sequences from many mailboxes, with signed webhooks",
+      "priceNote": "Needs Smartlead Pro or above (about $94 a month; Base has no API). Smartlead sets the price.",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "No call costs anything: sending is part of your paid plan with the vendor."
+      }
+    },
+    {
+      "id": "lemlist",
+      "logo": "logos/lemlist.png",
+      "name": "lemlist",
+      "shortName": "lemlist",
+      "tagline": "Send personal cold emails from your mailbox",
+      "listPrice": { "model": "subscription", "amount": 69, "currency": "USD", "unit": "mo", "url": "https://www.lemlist.com/pricing", "checkedOn": "2026-12-25", "note": "Email plan, billed monthly: unlimited users, 50,000 emails a month; it includes the API." },
+      "mode": "api",
+      "vendor": "lemlist",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.lemlist.com"
+      ],
+      "signupUrl": "https://www.lemlist.com",
+      "keyUrl": "https://app.lemlist.com",
+      "bestFor": "Sending personal email sequences from your own mailbox",
+      "priceNote": "Needs a paid lemlist plan with API access (from about $69 a month). lemlist sets the price.",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "No call costs anything: sending is part of your paid plan with the vendor."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [],
+    "consumes": [
+      "webhook.received",
+      "permission.withdrawn",
+      "suppression.added",
+      "deal.won",
+      "person.merged",
+      "enrollment.exited",
+      "campaign_launch.paused",
+      "campaign_launch.resumed",
+      "campaign_launch.cancelled",
+      "campaign.paused",
+      "campaign.resumed"
+    ]
+  },
+  "webhooks": [
+    {
+      "slug": "sequencers.smartlead",
+      "verify": "svix"
+    }
+  ],
+  "actions": [
+    {
+      "id": "sequencers.status",
+      "title": "Cold Email status",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [],
+  "wizard": {
+    "recommendedFor": [],
+    "order": 35
+  }
+}

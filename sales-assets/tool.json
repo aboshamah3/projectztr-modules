@@ -1,0 +1,306 @@
+{
+  "manifestVersion": 1,
+  "id": "sales-assets",
+  "name": "Sales assets",
+  "summary": "Draft one-pagers, case studies and proposal outlines with your own AI model and get a clean PDF. You can note it on a campaign step, but send the PDF yourself. Needs the AI key.",
+  "version": "1.1.3",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "write",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in (AI draft, Marp, PDF)",
+      "shortName": "Built-in assets",
+      "tagline": "Draft one-pagers and case studies as PDF",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "requires": [
+        "ai"
+      ],
+      "recommended": true,
+      "recommendedReason": "Runs inside the tool on your own AI key; no extra account or cost",
+      "pricing": {
+        "billing": "money",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; no vendor charge."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "low",
+  "actions": [
+    {
+      "id": "sales_assets.draft",
+      "title": "Draft a sales asset",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "sales_assets.update",
+      "title": "Edit a sales asset",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "sales_assets.list",
+      "title": "Sales assets",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "sales_assets.get",
+      "title": "Get a sales asset",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "sales_assets.download",
+      "title": "Download the PDF",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "sales_assets.attach",
+      "title": "Attach to a campaign step",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "sales_assets.detach",
+      "title": "Remove an attachment",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "sales_assets.attachments.list",
+      "title": "Campaign attachments",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "outreach.assets",
+      "id": "sales-assets-table",
+      "title": "Sales assets",
+      "tab": {
+        "id": "documents",
+        "title": "Documents"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "sales_assets.list"
+        },
+        "columns": [
+          {
+            "key": "title",
+            "label": "Title"
+          },
+          {
+            "key": "kind",
+            "label": "Kind",
+            "format": "badge"
+          },
+          {
+            "key": "pages",
+            "label": "Pages"
+          },
+          {
+            "key": "origin",
+            "label": "Source",
+            "format": "badge"
+          },
+          {
+            "key": "updatedAt",
+            "label": "Updated",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Download PDF",
+            "action": "sales_assets.download",
+            "args": {
+              "assetId": "$row.id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "outreach.assets",
+      "id": "sales-assets-draft",
+      "title": "Draft an asset",
+      "tab": {
+        "id": "documents",
+        "title": "Documents"
+      },
+      "view": {
+        "type": "form",
+        "action": "sales_assets.draft",
+        "submitLabel": "Draft and render PDF",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "enum": [
+                "one_pager",
+                "case_study",
+                "proposal"
+              ],
+              "default": "one_pager"
+            },
+            "title": {
+              "type": "string",
+              "title": "Title"
+            },
+            "brief": {
+              "type": "string",
+              "title": "Brief: what to say, with the facts to use"
+            }
+          },
+          "required": [
+            "title",
+            "brief"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "sales-assets-attached",
+      "title": "Attached assets",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "sales_assets.attachments.list",
+          "args": {
+            "campaignId": "$context.campaignId"
+          }
+        },
+        "columns": [
+          {
+            "key": "assetTitle",
+            "label": "Asset"
+          },
+          {
+            "key": "stepPosition",
+            "label": "Step"
+          },
+          {
+            "key": "createdAt",
+            "label": "Attached",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Remove",
+            "action": "sales_assets.detach",
+            "args": {
+              "attachmentId": "$row.id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "sales-assets-attach",
+      "title": "Attach an asset",
+      "view": {
+        "type": "form",
+        "action": "sales_assets.attach",
+        "submitLabel": "Note on step (not sent)",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "campaignId": {
+              "type": "string",
+              "x-context": "campaignId"
+            },
+            "assetId": {
+              "type": "string",
+              "title": "Document",
+              "x-options": {
+                "kind": "action",
+                "action": "sales_assets.list",
+                "args": {
+                  "limit": 200
+                },
+                "itemsKey": "assets",
+                "valueKey": "id",
+                "labelKey": "title"
+              }
+            },
+            "stepPosition": {
+              "type": "integer",
+              "title": "Email step",
+              "minimum": 1,
+              "x-options": {
+                "kind": "action",
+                "action": "campaigns.steps_for_picker",
+                "args": {
+                  "campaignId": "$context.campaignId"
+                },
+                "itemsKey": "steps",
+                "valueKey": "position",
+                "labelKey": "label"
+              }
+            }
+          },
+          "required": [
+            "campaignId",
+            "assetId",
+            "stepPosition"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "migrations": "migrations",
+  "prompts": "prompts",
+  "events": {
+    "emits": [
+      "sales_assets.drafted"
+    ],
+    "consumes": []
+  },
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 60
+  }
+}

@@ -1,0 +1,11 @@
+ProjectZTR tools
+Copyright 2026 the ProjectZTR authors.
+
+This product is licensed under the Apache License, Version 2.0.
+
+Each folder is a tool with a package of its own. The NOTICE file in it names the
+software of others that the built package contains, with its licence.
+
+The names and logos of companies and services (the logos/ folders) belong to their
+owners. They are used only to show which service a tool works with, and are not
+covered by the licence of this product.

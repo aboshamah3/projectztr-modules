@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scoring settings",
+  "type": "object",
+  "properties": {
+    "targetTitles": { "type": "string", "title": "Target job titles (comma separated)", "default": "" },
+    "excludeKeywords": { "type": "string", "title": "Never score these (comma separated words in title, company or industry)", "default": "" },
+    "targetCountries": { "type": "string", "title": "Target countries (comma separated)", "default": "" },
+    "aiRubric": { "type": "boolean", "title": "Also score with AI against my offer (uses my AI key)", "default": false },
+    "intentHalfLifeDays": { "type": "integer", "title": "Days until a buying signal counts half", "default": 30, "minimum": 1, "maximum": 365 }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,6 @@
+# This folder is a repository of its own (projectztr-modules), so it needs its own list.
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+.env

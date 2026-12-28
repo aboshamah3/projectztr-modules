@@ -1,0 +1,133 @@
+{
+  "manifestVersion": 1,
+  "id": "payments",
+  "name": "Payments and invoices",
+  "summary": "Creates a payment link for a deal and sends it once you approve; when the person pays, the deal is marked won.",
+  "version": "1.5.0",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "payments",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["payment.link@1"],
+  "providers": [
+    {
+      "id": "stripe",
+      "logo": "logos/stripe.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Creating a payment link is free; the vendor's fees come out of the payment." },
+      "name": "Stripe",
+      "shortName": "Stripe",
+      "tagline": "Take card payments through a simple link",
+      "listPrice": { "model": "usage", "url": "https://stripe.com/pricing", "checkedOn": "2026-12-25", "note": "A fee per payment; no setup fee." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "No monthly fee, cards and local payment methods, and signed webhooks that mark the deal won on payment",
+      "auth": { "type": "api_key" },
+      "egress": ["api.stripe.com"],
+      "signupUrl": "https://dashboard.stripe.com/register",
+      "keyUrl": "https://dashboard.stripe.com/apikeys"
+    },
+    {
+      "id": "paddle",
+      "logo": "logos/paddle.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Creating a payment link is free; the vendor's fees come out of the payment." },
+      "name": "Paddle",
+      "shortName": "Paddle",
+      "tagline": "Get paid by link and leave sales tax to it",
+      "listPrice": { "model": "usage", "url": "https://www.paddle.com/pricing", "checkedOn": "2026-12-25", "note": "5% + 50¢ per checkout transaction, no monthly fee." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["api.paddle.com", "sandbox-api.paddle.com"],
+      "signupUrl": "https://login.paddle.com/signup",
+      "keyUrl": "https://vendors.paddle.com/authentication-v2"
+    },
+    {
+      "id": "paypal",
+      "logo": "logos/paypal.svg",
+      "pricing": { "billing": "none", "default": { "maxUsd": 0 }, "note": "Creating a payment link is free; the vendor's fees come out of the payment." },
+      "name": "PayPal",
+      "shortName": "PayPal",
+      "tagline": "Get paid through a PayPal invoice link",
+      "listPrice": { "model": "usage", "url": "https://www.paypal.com/us/business/paypal-business-fees", "checkedOn": "2026-12-25", "note": "3.49% + $0.49 per paid invoice in the US, no monthly fee." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key",
+        "credentialSchema": {
+          "type": "object",
+          "properties": {
+            "client_id": { "type": "string", "title": "Client ID", "description": "From the Live side of your app at developer.paypal.com, with Invoicing switched on." },
+            "client_secret": { "type": "string", "title": "Secret" }
+          },
+          "required": ["client_id", "client_secret"]
+        }
+      },
+      "egress": ["api-m.paypal.com"],
+      "signupUrl": "https://www.paypal.com/bizsignup/",
+      "keyUrl": "https://developer.paypal.com/dashboard/applications/live"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [
+      "payments.link_created",
+      "payments.paid"
+    ],
+    "consumes": [
+      "webhook.received"
+    ],
+    "timeline": [
+      {
+        "type": "payments.link_created",
+        "title": "Payment link created"
+      },
+      {
+        "type": "payments.paid",
+        "title": "Paid",
+        "link": "deal"
+      }
+    ]
+  },
+  "webhooks": [{ "slug": "payments.stripe", "verify": "stripe-signature" }],
+  "actions": [
+    { "id": "payments.create_link", "title": "Create a payment link", "effects": ["write"] },
+    { "id": "payments.send_link", "title": "Send a payment link", "effects": ["write", "outbound", "spend"] },
+    { "id": "payments.mark_paid", "title": "Mark a payment link paid", "effects": ["write"] },
+    { "id": "payments.list", "title": "Invoices", "effects": ["read"] },
+    { "id": "payments.status", "title": "Payments status", "effects": ["read"] }
+  ],
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "payments-status",
+      "title": "Payments",
+      "view": {
+        "type": "status",
+        "source": { "action": "payments.status" },
+        "stateKey": "state",
+        "messageKey": "message"
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "payments-invoices",
+      "title": "Invoices",
+      "group": "deals",
+      "view": {
+        "type": "table",
+        "source": { "action": "payments.list", "args": { "personId": "$context.personId", "limit": 50 } },
+        "columns": [
+          { "key": "createdAt", "label": "Created", "format": "date" },
+          { "key": "description", "label": "For" },
+          { "key": "amount", "label": "Amount", "format": "money" },
+          { "key": "status", "label": "Status", "format": "badge" },
+          { "key": "paidAt", "label": "Paid", "format": "date" },
+          { "key": "url", "label": "Link", "format": "link" }
+        ]
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-saas", "b2b-agency-local", "b2b-freelancer"], "order": 80 }
+}

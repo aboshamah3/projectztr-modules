@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Intent and signals settings",
+  "type": "object",
+  "properties": {
+    "maxCostUsdPerRun": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "default": 5 },
+    "hiringActorId": { "type": "string", "default": "misceres/indeed-scraper" },
+    "technologyActorId": { "type": "string", "default": "canadesk/builtwith" }
+  },
+  "additionalProperties": false
+}

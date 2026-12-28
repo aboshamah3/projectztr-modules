@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verification settings",
+  "type": "object",
+  "properties": {
+    "verifyOnImport": {
+      "type": "boolean",
+      "title": "Verify on import",
+      "description": "Verify new email addresses when people are imported.",
+      "default": false
+    },
+    "skipRoleAddresses": {
+      "type": "boolean",
+      "title": "Skip role addresses",
+      "description": "Mark role addresses (info@, sales@ ...) as risky without calling a paid provider.",
+      "default": false
+    }
+  },
+  "additionalProperties": false
+}

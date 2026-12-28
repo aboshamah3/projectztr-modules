@@ -1,0 +1,297 @@
+{
+  "manifestVersion": 1,
+  "id": "linkedin-outreach",
+  "name": "LinkedIn outreach",
+  "summary": "A daily LinkedIn task list you work by hand; automated invites through Unipile or HeyReach only after you accept the account risk.",
+  "version": "1.4.0",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "task.queue@1",
+    "message.send@1"
+  ],
+  "providers": [
+    {
+      "id": "manual",
+      "logo": "logos/manual.svg",
+      "name": "Manual task list",
+      "shortName": "Task list",
+      "tagline": "Plan LinkedIn steps and do them yourself",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "risk": "low",
+      "recommended": true,
+      "recommendedReason": "No account risk: you send each invite yourself from a daily list, nothing automates your LinkedIn account",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "You send by hand; nothing is charged."
+      }
+    },
+    {
+      "id": "unipile",
+      "logo": "logos/unipile.png",
+      "name": "Unipile",
+      "shortName": "Unipile",
+      "tagline": "Send LinkedIn invites from your own account",
+      "listPrice": { "model": "subscription", "amount": 49, "currency": "EUR", "unit": "mo", "url": "https://www.unipile.com/pricing-api/", "checkedOn": "2026-12-25", "note": "Includes up to 10 accounts. 7-day free trial, no card." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "*.unipile.com"
+      ],
+      "risk": "high",
+      "signupUrl": "https://dashboardv2.unipile.com/register",
+      "keyUrl": "https://dashboardv2.unipile.com/",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your Unipile plan by the month; no charge per invite."
+      }
+    },
+    {
+      "id": "heyreach",
+      "logo": "logos/heyreach.png",
+      "name": "HeyReach",
+      "shortName": "HeyReach",
+      "tagline": "Send LinkedIn invites through a campaign",
+      "listPrice": { "model": "per_seat", "amount": 79, "currency": "USD", "unit": "sender/mo", "url": "https://www.heyreach.io/pricing", "checkedOn": "2026-12-25", "note": "API and webhooks on every plan. 14-day free trial, no card." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.heyreach.io"
+      ],
+      "risk": "high",
+      "signupUrl": "https://www.heyreach.io/",
+      "keyUrl": "https://app.heyreach.io/",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your HeyReach plan by the month and sender; no charge per invite."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "limits": {
+    "default": {
+      "perDay": 20
+    }
+  },
+  "events": {
+    "emits": [
+      "linkedin_outreach.task_added",
+      "linkedin_outreach.task_completed"
+    ],
+    "consumes": [],
+    "timeline": [
+      {
+        "type": "linkedin_outreach.task_completed",
+        "title": "LinkedIn task done"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "linkedin_outreach.task_add",
+      "title": "Add a LinkedIn task",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.task_complete",
+      "title": "Mark a LinkedIn task done",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.tasks_due",
+      "title": "LinkedIn tasks due",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.tasks_list",
+      "title": "LinkedIn task queue",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.invite",
+      "title": "Request a LinkedIn invite",
+      "effects": [
+        "write",
+        "outbound",
+        "spend"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.steps.eligibility",
+      "title": "LinkedIn task step eligibility",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "linkedin_outreach.steps.prepare",
+      "title": "Prepare LinkedIn task step",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "outreach": {
+    "steps": [
+      {
+        "kind": "linkedin_task",
+        "title": "LinkedIn task",
+        "channel": "task",
+        "configSchemaRef": "./settings.schema.json#/$defs/linkedinTaskStep",
+        "eligibility": "linkedin_outreach.steps.eligibility",
+        "prepare": "linkedin_outreach.steps.prepare",
+        "warning": "Creates a task for you to do by hand. Nothing is sent automatically."
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "today.cards",
+      "id": "linkedin-due",
+      "title": "LinkedIn tasks due",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "linkedin_outreach.tasks_due",
+          "args": {
+            "limit": 20
+          }
+        },
+        "columns": [
+          {
+            "key": "personName",
+            "label": "Person"
+          },
+          {
+            "key": "kind",
+            "label": "Step",
+            "format": "badge"
+          },
+          {
+            "key": "note",
+            "label": "Note"
+          },
+          {
+            "key": "dueAt",
+            "label": "Due",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Done",
+            "action": "linkedin_outreach.task_complete",
+            "args": {
+              "taskId": "$row.id",
+              "outcome": "done"
+            }
+          },
+          {
+            "label": "Skip",
+            "action": "linkedin_outreach.task_complete",
+            "args": {
+              "taskId": "$row.id",
+              "outcome": "skipped"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "outreach.tasks",
+      "id": "linkedin-queue",
+      "title": "LinkedIn queue",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "linkedin_outreach.tasks_list",
+          "args": {
+            "status": "open",
+            "limit": 200
+          }
+        },
+        "columns": [
+          {
+            "key": "personName",
+            "label": "Person"
+          },
+          {
+            "key": "kind",
+            "label": "Step",
+            "format": "badge"
+          },
+          {
+            "key": "note",
+            "label": "Note"
+          },
+          {
+            "key": "dueAt",
+            "label": "Due",
+            "format": "date"
+          },
+          {
+            "key": "source",
+            "label": "Added by"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Done",
+            "action": "linkedin_outreach.task_complete",
+            "args": {
+              "taskId": "$row.id",
+              "outcome": "done"
+            }
+          },
+          {
+            "label": "Skip",
+            "action": "linkedin_outreach.task_complete",
+            "args": {
+              "taskId": "$row.id",
+              "outcome": "skipped"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-freelancer"
+    ]
+  }
+}

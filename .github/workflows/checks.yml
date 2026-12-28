@@ -1,0 +1,80 @@
+# The tools are built inside ProjectZTR, whose shared packages they use: this repository becomes
+# its tools/ folder. .github/projectztr-commit says which commit of ProjectZTR that is.
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      release:
+        description: Takes only the packages in the pnpm-lock.yaml of ProjectZTR, as the release will
+        type: boolean
+        default: false
+    outputs:
+      projectztr:
+        description: The commit of ProjectZTR that was used
+        value: ${{ jobs.projectztr.outputs.commit }}
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  projectztr:
+    name: Which ProjectZTR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      commit: ${{ steps.pin.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pin
+        env:
+          PROJECTZTR: ${{ github.server_url }}/${{ github.repository_owner }}/ProjectZTR
+        run: |
+          commit="$(sed -e '/^#/d' -e '/^[[:space:]]*$/d' .github/projectztr-commit)"
+          if [ -z "$commit" ]; then
+            echo "::notice::.github/projectztr-commit names no commit, so the newest one of ProjectZTR is used."
+          elif ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error file=.github/projectztr-commit::This is not one commit of 40 digits."
+            exit 1
+          elif ! bash .github/own-commit.sh "$PROJECTZTR" "$commit"; then
+            echo "::error file=.github/projectztr-commit::ProjectZTR has this commit neither on its main branch nor in a tag. Merge it there first."
+            exit 1
+          fi
+          echo "commit=$commit" >>"$GITHUB_OUTPUT"
+
+  build:
+    name: Build, types and licences
+    needs: projectztr
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Get ProjectZTR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/ProjectZTR
+          ref: ${{ needs.projectztr.outputs.commit }}
+          persist-credentials: false
+      - name: Put this repository in as tools/
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tools
+          persist-credentials: false
+      - run: bash .github/secret-scan.sh
+      - uses: ./.github/actions/setup
+        with:
+          # Before a release a tool may need a package that ProjectZTR does not have yet.
+          frozen-lockfile: ${{ inputs.release && 'true' || 'false' }}
+      - run: pnpm exec turbo run build --filter='./tools/*' --filter=@ztr/cli --concurrency=2
+      - name: Pack the tools
+        run: node registry/build.mjs
+      - run: pnpm exec turbo run typecheck --filter='./tools/*' --concurrency=2
+      - run: pnpm licences:check

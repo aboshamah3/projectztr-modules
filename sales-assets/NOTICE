@@ -1,0 +1,11 @@
+ztr sales-assets module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Third-party notices
+===================
+
+This module bundles @marp-team/marp-core 4.3.1 and @marp-team/marpit 3.2.2 (MIT License),
+Copyright (c) Yuki Hattori and the Marp team, and pdfkit 0.20.2 (MIT License),
+Copyright (c) 2014 Devon Govett, together with their own dependencies, each under its own licence.

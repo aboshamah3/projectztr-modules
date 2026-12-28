@@ -1,0 +1,173 @@
+{
+  "manifestVersion": 1,
+  "id": "whatsapp",
+  "name": "WhatsApp",
+  "summary": "Sends WhatsApp messages to people who agreed to hear from you there, each one approved by you, and shows their replies.",
+  "version": "1.5.1",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["message.send@1"],
+  "providers": [
+    {
+      "id": "meta-cloud",
+      "logo": "logos/meta-cloud.svg",
+      "pricing": { "default": { "maxUsd": 0.16 }, "billing": "money", "note": "One message at Meta's highest US dollar rate: marketing to the Netherlands $0.1597, a sign-in code to Kazakhstan $0.16 (rates from 2026-10-01). Most countries cost less. Meta charges only delivered messages and takes no limit per message." },
+      "name": "Meta WhatsApp Cloud API",
+      "shortName": "WhatsApp Cloud API",
+      "tagline": "Message prospects on WhatsApp through Meta",
+      "listPrice": { "model": "usage", "url": "https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing", "checkedOn": "2026-12-25", "note": "Per delivered message, by country and kind. Free replies: the first 1,000 a month for each number." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Meta's own API: no middleman fee, signed webhooks, and template approval status sent to you",
+      "auth": { "type": "api_key" },
+      "egress": ["graph.facebook.com"],
+      "signupUrl": "https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started",
+      "keyUrl": "https://business.facebook.com/settings/system-users"
+    },
+    {
+      "id": "twilio",
+      "logo": "logos/twilio.svg",
+      "pricing": { "default": { "maxUsd": 0.165 }, "billing": "money", "note": "One message: Twilio's $0.005 plus Meta's highest US dollar rate, $0.16 = $0.165. Most countries cost less. Twilio takes no limit per message (its MaxPrice field no longer works)." },
+      "name": "Twilio",
+      "shortName": "Twilio",
+      "tagline": "Send WhatsApp templates through Twilio",
+      "listPrice": { "model": "usage", "amount": 0.005, "currency": "USD", "unit": "message", "url": "https://www.twilio.com/en-us/whatsapp/pricing", "checkedOn": "2026-12-25", "note": "Twilio's fee; Meta's WhatsApp fees are on top." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["api.twilio.com", "content.twilio.com"],
+      "signupUrl": "https://www.twilio.com/try-twilio",
+      "keyUrl": "https://console.twilio.com"
+    },
+    {
+      "id": "dialog360",
+      "logo": "logos/360dialog.png",
+      "pricing": { "default": { "maxUsd": 0.171 }, "billing": "money", "note": "One message: Meta's highest US dollar rate for marketing, $0.1597, plus the 7% that 360dialog adds to marketing = $0.171. Most countries cost less. 360dialog takes no limit per message; its monthly plan is separate." },
+      "name": "360dialog",
+      "shortName": "360dialog",
+      "tagline": "Send WhatsApp messages through 360dialog",
+      "listPrice": { "model": "subscription", "amount": 49, "currency": "EUR", "unit": "number/mo", "url": "https://www.360dialog.com/pricing", "checkedOn": "2026-12-25", "note": "Meta's WhatsApp fees are on top." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["waba-v2.360dialog.io"],
+      "signupUrl": "https://app.360dialog.com",
+      "keyUrl": "https://app.360dialog.com"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [
+      "whatsapp.message.received",
+      "whatsapp.message.failed"
+    ],
+    "consumes": [
+      "webhook.received"
+    ],
+    "timeline": [
+      {
+        "type": "whatsapp.message.received",
+        "title": "Replied on WhatsApp",
+        "link": "inbox"
+      },
+      {
+        "type": "whatsapp.message.failed",
+        "title": "WhatsApp message not delivered: {{reason}}"
+      }
+    ]
+  },
+  "webhooks": [{ "slug": "whatsapp.meta-cloud", "verify": "hub-signature-256" }],
+  "actions": [
+    { "id": "whatsapp.status", "title": "WhatsApp status", "effects": ["read"] },
+    { "id": "whatsapp.templates.list", "title": "WhatsApp templates", "effects": ["read"] },
+    { "id": "whatsapp.templates.save", "title": "Save WhatsApp template", "effects": ["write"] },
+    { "id": "whatsapp.threads.list", "title": "WhatsApp conversations", "effects": ["read"] },
+    { "id": "whatsapp.messages.list", "title": "WhatsApp messages", "effects": ["read"] },
+    { "id": "whatsapp.send", "title": "Send WhatsApp message", "effects": ["write", "spend"] },
+    { "id": "whatsapp.inbox.threads", "title": "WhatsApp inbox threads", "effects": ["read"] },
+    { "id": "whatsapp.inbox.messages", "title": "WhatsApp inbox messages", "effects": ["read"] },
+    { "id": "whatsapp.inbox.reply", "title": "Reply on WhatsApp", "effects": ["write", "spend"] },
+    { "id": "whatsapp.inbox.link", "title": "Link WhatsApp thread to contact", "effects": ["write"] },
+    { "id": "whatsapp.inbox.unlink", "title": "Unlink WhatsApp thread", "effects": ["write"] },
+    { "id": "whatsapp.steps.eligibility", "title": "WhatsApp step eligibility", "effects": ["read"] },
+    { "id": "whatsapp.steps.prepare", "title": "Prepare WhatsApp step", "effects": ["read"] }
+  ],
+  "outreach": {
+    "steps": [
+      {
+        "kind": "whatsapp_template",
+        "title": "WhatsApp template",
+        "channel": "whatsapp",
+        "configSchemaRef": "./settings.schema.json#/$defs/whatsappTemplateStep",
+        "eligibility": "whatsapp.steps.eligibility",
+        "prepare": "whatsapp.steps.prepare",
+        "warning": "The first message must be an approved template. Meta charges per message and asks that the person opted in."
+      }
+    ]
+  },
+  "inbox": {
+    "channels": [
+      {
+        "id": "whatsapp",
+        "title": "WhatsApp",
+        "channel": "whatsapp",
+        "readOnly": false,
+        "actions": {
+          "threads": "whatsapp.inbox.threads",
+          "messages": "whatsapp.inbox.messages",
+          "reply": "whatsapp.inbox.reply",
+          "linkPerson": "whatsapp.inbox.link",
+          "unlinkPerson": "whatsapp.inbox.unlink"
+        },
+        "warning": "First messages must be an approved template and Meta charges per message. You can write freely for 24 hours after the contact writes; the first 1,000 of these a month are free."
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "whatsapp-status",
+      "title": "WhatsApp number",
+      "view": {
+        "type": "status",
+        "source": { "action": "whatsapp.status" },
+        "stateKey": "state",
+        "messageKey": "message"
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "whatsapp-templates",
+      "title": "Message templates",
+      "view": {
+        "type": "table",
+        "source": { "action": "whatsapp.templates.list", "args": { "limit": 200 } },
+        "columns": [
+          { "key": "name", "label": "Template" },
+          { "key": "language", "label": "Language" },
+          { "key": "category", "label": "Kind" },
+          { "key": "status", "label": "Status", "format": "badge" },
+          { "key": "updatedAt", "label": "Updated", "format": "date" }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "whatsapp-messages",
+      "title": "WhatsApp",
+      "group": "outreach",
+      "view": {
+        "type": "table",
+        "source": { "action": "whatsapp.messages.list", "args": { "personId": "$context.personId", "limit": 50 } },
+        "columns": [
+          { "key": "receivedAt", "label": "Received", "format": "date" },
+          { "key": "body", "label": "Message" }
+        ]
+      }
+    }
+  ]
+}

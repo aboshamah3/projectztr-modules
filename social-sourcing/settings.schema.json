@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Social sourcing settings",
+  "type": "object",
+  "properties": {
+    "maxCostUsdPerRun": {
+      "type": "number",
+      "title": "Stop a watch when it has cost more than (USD)",
+      "minimum": 0.01,
+      "default": 5
+    }
+  },
+  "additionalProperties": false
+}

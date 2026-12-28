@@ -1,0 +1,12 @@
+ztr sequencers module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Third-party notices
+===================
+
+This module bundles zod 4.6.7 (MIT License), Copyright (c) 2025 Colin McDonnell, and drizzle-orm
+0.45.4 (Apache License 2.0; only its `sql` tag), Copyright Drizzle Team. It also bundles @ztr/sdk
+(Apache-2.0, part of this project).
+No vendor SDK is bundled: Instantly, Smartlead and lemlist are reached over their HTTP APIs.

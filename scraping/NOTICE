@@ -1,0 +1,15 @@
+ztr scraping module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+This module bundles the following third-party packages in dist/index.js:
+
+- @mozilla/readability 0.6.0 (Apache-2.0), Copyright (c) 2010 Arc90 Inc and Mozilla contributors
+- linkedom 0.18.15 (ISC), Copyright (c) 2020 Andrea Giammarchi
+  and its dependencies: htmlparser2 (MIT), domhandler, domutils, domelementtype, css-select,
+  css-what, nth-check, entities (BSD-2-Clause, Copyright Felix Boehm), boolbase (ISC),
+  dom-serializer (MIT), cssomnom (Apache-2.0), html-escaper (MIT), uhyphen (ISC)
+- robots-parser 3.0.1 (MIT), Copyright (c) 2014 Sam Clarke
+- zod 4.6.7 (MIT), Copyright (c) 2025 Colin McDonnell
+- apify-client (Apache-2.0, through @ztr/sdk/providers/apify) and its dependencies

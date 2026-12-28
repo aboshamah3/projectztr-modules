@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workflow rules settings",
+  "type": "object",
+  "properties": {
+    "activepiecesUrl": {
+      "type": "string",
+      "title": "Activepieces URL (only with the Activepieces option)",
+      "format": "uri",
+      "pattern": "^https://",
+      "maxLength": 500
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mailbox providers settings",
+  "type": "object",
+  "properties": {
+    "inboxkitWorkspaceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "title": "Workspace",
+      "description": "Domains and mailboxes are bought in this workspace of your account. With a single workspace you can leave it empty.",
+      "x-options": {
+        "kind": "provider",
+        "resource": "workspaces"
+      }
+    }
+  },
+  "additionalProperties": false
+}

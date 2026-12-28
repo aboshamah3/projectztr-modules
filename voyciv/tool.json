@@ -1,0 +1,440 @@
+{
+  "manifestVersion": 1,
+  "id": "voyciv",
+  "name": "VoyCiv",
+  "summary": "Runs your email sequences from warmed-up sending accounts and reports every send, reply and bounce back here.",
+  "version": "1.4.6",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "sequence.run@1"
+  ],
+  "providers": [
+    {
+      "id": "voyciv",
+      "logo": "logos/voyciv.svg",
+      "name": "VoyCiv",
+      "shortName": "VoyCiv",
+      "tagline": "Send cold email and see every reply here",
+      "listPrice": { "model": "usage", "amount": 9, "currency": "USD", "url": "https://voyciv.com", "checkedOn": "2026-12-25", "note": "Billing is at VoyCiv; its site shows the plans and prices of today." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Unlimited mailboxes, pay per email sent, and every reply comes back here",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "app.voyciv.com"
+      ],
+      "signupUrl": "https://voyciv.com",
+      "keyUrl": "https://app.voyciv.com",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "No call costs anything. Each email that is sent uses one credit of your VoyCiv plan."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [
+      "voyciv.campaign.launched",
+      "voyciv.prospect.removed",
+      "voyciv.sent_after_stop"
+    ],
+    "consumes": [
+      "permission.withdrawn",
+      "suppression.added",
+      "reply.received",
+      "deal.won",
+      "person.merged",
+      "campaign.paused",
+      "enrollment.exited",
+      "campaign_launch.paused",
+      "campaign_launch.resumed",
+      "campaign_launch.cancelled",
+      "campaign_launch.recipient_removed",
+      "campaign_launch.started"
+    ],
+    "timeline": [
+      {
+        "type": "voyciv.prospect.removed",
+        "title": "Removed from VoyCiv sending"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "voyciv.campaigns.preview",
+      "title": "Preview a sequence launch",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.launch",
+      "title": "Launch a sequence",
+      "effects": [
+        "outbound"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.add_people",
+      "title": "Add people to a running sequence",
+      "effects": [
+        "outbound"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.pause",
+      "title": "Pause a sequence",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.resume",
+      "title": "Resume a sequence",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "voyciv.senders.sync",
+      "title": "Refresh sending accounts",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "voyciv.senders.list",
+      "title": "Sending accounts",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.prospects.stop",
+      "title": "Stop a person's sequence",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.list",
+      "title": "Sequences",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.stats",
+      "title": "Sequence results",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.funnel",
+      "title": "Sequence funnel",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.campaigns.people",
+      "title": "People in a sequence",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.prospects.timeline",
+      "title": "Sequence timeline",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.today.status",
+      "title": "VoyCiv alerts",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.setup.status",
+      "title": "VoyCiv status",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "voyciv.settings.update",
+      "title": "VoyCiv settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "voyciv-results",
+      "title": "VoyCiv",
+      "view": {
+        "type": "stats",
+        "source": {
+          "action": "voyciv.campaigns.stats",
+          "args": {
+            "campaignId": "$context.campaignId"
+          }
+        },
+        "items": [
+          {
+            "key": "sent",
+            "label": "Sent"
+          },
+          {
+            "key": "opened",
+            "label": "Opened"
+          },
+          {
+            "key": "replied",
+            "label": "Replied"
+          },
+          {
+            "key": "bounced",
+            "label": "Bounced"
+          },
+          {
+            "key": "unsubscribed",
+            "label": "Unsubscribed"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "voyciv-steps",
+      "title": "VoyCiv steps",
+      "view": {
+        "type": "funnel",
+        "source": {
+          "action": "voyciv.campaigns.funnel",
+          "args": {
+            "campaignId": "$context.campaignId"
+          }
+        },
+        "stepsKey": "steps",
+        "labelKey": "label",
+        "valueKey": "sent"
+      }
+    },
+    {
+      "slot": "campaign.detail.tabs",
+      "id": "voyciv-people",
+      "title": "VoyCiv people",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "voyciv.campaigns.people",
+          "args": {
+            "campaignId": "$context.campaignId"
+          }
+        },
+        "columns": [
+          {
+            "key": "person",
+            "label": "Person"
+          },
+          {
+            "key": "state",
+            "label": "State",
+            "format": "badge"
+          },
+          {
+            "key": "nextStep",
+            "label": "Next step"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Stop outreach",
+            "action": "voyciv.prospects.stop",
+            "args": {
+              "personId": "$row.personId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "voyciv-outreach",
+      "title": "Outreach",
+      "group": "outreach",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "voyciv.prospects.timeline",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Stop outreach",
+            "action": "voyciv.prospects.stop",
+            "args": {
+              "personId": "$context.personId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "voyciv-timeline",
+      "title": "Sequence",
+      "group": "outreach",
+      "view": {
+        "type": "timeline",
+        "source": {
+          "action": "voyciv.prospects.timeline",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "atKey": "at",
+        "titleKey": "title",
+        "bodyKey": "body"
+      }
+    },
+    {
+      "slot": "today.cards",
+      "id": "voyciv-today",
+      "title": "VoyCiv",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "voyciv.today.status"
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Refresh sending accounts",
+            "action": "voyciv.senders.sync",
+            "args": {}
+          }
+        ]
+      }
+    },
+    {
+      "slot": "people.bulk_actions",
+      "id": "voyciv-add-to-sequence",
+      "title": "Add to sequence",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "voyciv.campaigns.list",
+          "args": {
+            "states": [
+              "running"
+            ]
+          }
+        },
+        "columns": [
+          {
+            "key": "name",
+            "label": "Running sequence"
+          },
+          {
+            "key": "people",
+            "label": "People"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Add to this sequence",
+            "action": "voyciv.campaigns.add_people",
+            "args": {
+              "campaignId": "$row.id",
+              "personIds": "$context.personIds"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "voyciv-status",
+      "title": "VoyCiv status",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "voyciv.setup.status"
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Refresh sending accounts",
+            "action": "voyciv.senders.sync",
+            "args": {}
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "voyciv-settings",
+      "title": "VoyCiv settings",
+      "view": {
+        "type": "form",
+        "action": "voyciv.settings.update",
+        "submitLabel": "Save",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "defaultDailyCap": {
+              "type": "integer",
+              "title": "Emails per day for each sending account",
+              "description": "The starting daily limit of a new sequence, per sending account. Sending hours: ask your assistant, or see Settings, Sending & approvals.",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 30
+            },
+            "apiUrl": {
+              "type": "string",
+              "title": "API address (advanced, leave empty)"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 30
+  }
+}

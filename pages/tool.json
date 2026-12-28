@@ -1,0 +1,99 @@
+{
+  "manifestVersion": 1,
+  "id": "pages",
+  "name": "Personalized pages",
+  "summary": "Makes a private web page for each person from your templates (their name, their company, your offer) and shows you when they open it.",
+  "version": "1.2.1",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "write",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "pricing": { "default": { "maxUsd": 0 }, "billing": "none", "note": "Runs inside the product; no vendor charge." },
+      "name": "Built-in",
+      "shortName": "Built-in pages",
+      "tagline": "Create a personal web page for each prospect",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "recommendedReason": "Free and private: pages are rendered here from your templates, with no key and no outside service",
+      "auth": { "type": "none" },
+      "egress": []
+    },
+    {
+      "id": "tavus",
+      "logo": "logos/tavus.png",
+      "pricing": { "default": { "maxUsd": 2 }, "billing": "money", "note": "One video: at most 2 minutes (a script has at most 1,400 characters, about 700 a minute) x $1, the dearest published price of a minute beyond a plan = $2. Tavus takes no limit per video. No action starts a video yet." },
+      "name": "Tavus",
+      "shortName": "Tavus",
+      "tagline": "Make a video in Tavus, then link it here",
+      "listPrice": { "model": "free_plan", "url": "https://www.tavus.io/pricing", "checkedOn": "2026-12-25", "note": "Free developer plan with API. Paid from $22 a month." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["tavusapi.com"],
+      "signupUrl": "https://maker.tavus.io/"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "low",
+  "events": {
+    "emits": [
+      "page.viewed"
+    ],
+    "consumes": [],
+    "timeline": [
+      {
+        "type": "page.viewed",
+        "title": "Viewed their page"
+      }
+    ]
+  },
+  "actions": [
+    { "id": "pages.templates.list", "title": "Page templates", "effects": ["read"] },
+    { "id": "pages.templates.get", "title": "Page template", "effects": ["read"] },
+    { "id": "pages.templates.save", "title": "Save page template", "effects": ["write"] },
+    { "id": "pages.create", "title": "Create personal page", "effects": ["write"] },
+    { "id": "pages.list", "title": "Personal pages", "effects": ["read"] },
+    { "id": "pages.archive", "title": "Archive personal page", "effects": ["write"] },
+    { "id": "pages.views.list", "title": "Page views", "effects": ["read"] }
+  ],
+  "ui": [
+    {
+      "slot": "outreach.assets",
+      "id": "pages-templates",
+      "title": "Page templates",
+      "tab": { "id": "pages", "title": "Personal pages" },
+      "view": {
+        "type": "table",
+        "source": { "action": "pages.templates.list", "args": { "limit": 100 } },
+        "columns": [
+          { "key": "name", "label": "Template" },
+          { "key": "blocks", "label": "Blocks" },
+          { "key": "pages", "label": "Pages" },
+          { "key": "updatedAt", "label": "Updated", "format": "date" }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "pages-views",
+      "title": "Page views",
+      "group": "outreach",
+      "view": {
+        "type": "timeline",
+        "source": { "action": "pages.views.list", "args": { "personId": "$context.personId" } },
+        "atKey": "at",
+        "titleKey": "title",
+        "bodyKey": "body"
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-saas"], "order": 60 }
+}

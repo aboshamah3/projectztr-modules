@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "People who engaged with a post",
+  "description": "Filters of a post-engagers search (linkedin_sourcing.engagers.estimate and linkedin_sourcing.engagers.search).",
+  "type": "object",
+  "required": [
+    "postUrls"
+  ],
+  "properties": {
+    "postUrls": {
+      "type": "array",
+      "title": "LinkedIn post links (linkedin.com/posts/... or linkedin.com/feed/update/...)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "kind": {
+      "type": "string",
+      "title": "Who to find",
+      "enum": [
+        "both",
+        "comments",
+        "reactions"
+      ],
+      "default": "both"
+    },
+    "limit": {
+      "type": "integer",
+      "title": "Most people per kind",
+      "default": 100,
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "profileDetails": {
+      "type": "boolean",
+      "title": "Also read each profile (company and standard link; Apify only, costs more)",
+      "default": false
+    },
+    "maxCostUsd": {
+      "type": "number",
+      "title": "Most this search may cost (USD)",
+      "minimum": 0.01,
+      "maximum": 25
+    },
+    "providerId": {
+      "type": "string",
+      "title": "Use only this connection",
+      "enum": [
+        "apify",
+        "harvestapi"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

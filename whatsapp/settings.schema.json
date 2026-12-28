@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WhatsApp settings",
+  "type": "object",
+  "properties": {
+    "phoneNumberId": {
+      "type": "string",
+      "title": "Phone number id (Meta)",
+      "description": "The id of your WhatsApp business number in Meta's WhatsApp Manager (not the number itself).",
+      "pattern": "^[0-9]{5,30}$"
+    },
+    "fromNumber": {
+      "type": "string",
+      "title": "Sending number (Twilio)",
+      "description": "Your WhatsApp-enabled Twilio number in international format, for example +14155550100.",
+      "pattern": "^\\+[1-9][0-9]{6,14}$"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "whatsappTemplateStep": {
+      "title": "WhatsApp template step",
+      "type": "object",
+      "properties": {
+        "templateId": {
+          "type": "string",
+          "title": "Template",
+          "description": "An approved WhatsApp template (whatsapp.templates.list).",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "variables": {
+          "type": "array",
+          "title": "Template variables",
+          "description": "Values for {{1}}, {{2}}, \u2026 in order. Each may use {{first_name}}, {{company}} and {{sender_name}}. Not sent yet: a template with variables is flagged at review (template_variables_not_supported) and cannot be approved; use a template without variables for now.",
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "maxItems": 20
+        }
+      },
+      "required": [
+        "templateId"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

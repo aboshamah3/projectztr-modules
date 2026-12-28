@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Find local businesses",
+  "description": "Filters of a Google Maps search (source_google_maps.search).",
+  "type": "object",
+  "required": [
+    "query"
+  ],
+  "properties": {
+    "query": {
+      "type": "string",
+      "title": "What are you looking for (for example: dentists)"
+    },
+    "location": {
+      "type": "string",
+      "title": "Where (city or region)"
+    },
+    "limit": {
+      "type": "integer",
+      "title": "How many places at most",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 500
+    }
+  },
+  "additionalProperties": false
+}

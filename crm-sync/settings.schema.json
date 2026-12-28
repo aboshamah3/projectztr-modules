@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CRM sync settings",
+  "type": "object",
+  "properties": {
+    "twentyUrl": {
+      "type": "string",
+      "title": "Twenty address (only when you choose Twenty), for example https://crm.example.com"
+    },
+    "hubspotProperties": {
+      "type": "string",
+      "title": "Extra HubSpot contact properties to read, comma separated"
+    }
+  },
+  "additionalProperties": false
+}

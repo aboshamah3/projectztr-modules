@@ -1,0 +1,337 @@
+{
+  "manifestVersion": 1,
+  "id": "offer-audience-builder",
+  "name": "Offer and audience builder",
+  "summary": "A short interview turns your offer and ideal customer into a versioned brief that every AI draft is grounded in.",
+  "version": "1.1.1",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "write",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in",
+      "shortName": "Offer builder",
+      "tagline": "Describe your offer and who should buy it",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "recommendedReason": "Runs on your own AI key; no extra account or cost beyond your AI usage",
+      "requires": [
+        "ai"
+      ],
+      "pricing": {
+        "billing": "money",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; no vendor charge."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "low",
+  "actions": [
+    {
+      "id": "offer_audience_builder.brief.get",
+      "title": "Offer brief",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "offer_audience_builder.brief.save",
+      "title": "Save the offer brief",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "offer_audience_builder.interview.next",
+      "title": "Offer interview: next question",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "offer_audience_builder.brief.versions",
+      "title": "Brief versions",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "offer_audience_builder.grounding.list",
+      "title": "Drafts and their brief version",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "outreach.assets",
+      "id": "offer-brief",
+      "title": "Offer brief",
+      "tab": {
+        "id": "offer",
+        "title": "Offer brief"
+      },
+      "view": {
+        "type": "detail",
+        "source": {
+          "action": "offer_audience_builder.brief.get",
+          "args": {}
+        },
+        "fields": [
+          {
+            "key": "citation",
+            "label": "Version"
+          },
+          {
+            "key": "createdAt",
+            "label": "Saved",
+            "format": "date"
+          },
+          {
+            "key": "whoWeHelp",
+            "label": "Who you help"
+          },
+          {
+            "key": "problem",
+            "label": "Their problem"
+          },
+          {
+            "key": "outcome",
+            "label": "The outcome"
+          },
+          {
+            "key": "proofText",
+            "label": "Proof"
+          },
+          {
+            "key": "offer",
+            "label": "Your offer"
+          },
+          {
+            "key": "callToAction",
+            "label": "Next step"
+          },
+          {
+            "key": "tone",
+            "label": "Tone"
+          },
+          {
+            "key": "exclusionsText",
+            "label": "Never target"
+          },
+          {
+            "key": "rolesText",
+            "label": "Roles"
+          },
+          {
+            "key": "industriesText",
+            "label": "Industries"
+          },
+          {
+            "key": "companySize",
+            "label": "Company size"
+          },
+          {
+            "key": "countriesText",
+            "label": "Countries"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "outreach.assets",
+      "id": "offer-brief-edit",
+      "title": "Edit the brief",
+      "tab": {
+        "id": "offer",
+        "title": "Offer brief"
+      },
+      "view": {
+        "type": "form",
+        "action": "offer_audience_builder.brief.save",
+        "submitLabel": "Save as a new version",
+        "schema": {
+          "type": "object",
+          "required": [
+            "whoWeHelp",
+            "problem",
+            "outcome",
+            "offer",
+            "callToAction"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "whoWeHelp": {
+              "type": "string",
+              "title": "Who do you help?"
+            },
+            "problem": {
+              "type": "string",
+              "title": "What problem do they have?"
+            },
+            "outcome": {
+              "type": "string",
+              "title": "What outcome do they get?"
+            },
+            "proof": {
+              "type": "string",
+              "title": "Proof you can mention (one per line)"
+            },
+            "offer": {
+              "type": "string",
+              "title": "What exactly do you offer?"
+            },
+            "callToAction": {
+              "type": "string",
+              "title": "What is the next step?"
+            },
+            "tone": {
+              "type": "string",
+              "title": "Tone"
+            },
+            "exclusions": {
+              "type": "string",
+              "title": "Never target (one per line)"
+            },
+            "roles": {
+              "type": "string",
+              "title": "Roles you sell to (one per line)"
+            },
+            "industries": {
+              "type": "string",
+              "title": "Industries (one per line)"
+            },
+            "companySize": {
+              "type": "string",
+              "title": "Company size"
+            },
+            "countries": {
+              "type": "string",
+              "title": "Countries (one per line)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "slot": "outreach.assets",
+      "id": "offer-interview",
+      "title": "Let the interview write it",
+      "tab": {
+        "id": "offer",
+        "title": "Offer brief"
+      },
+      "view": {
+        "type": "form",
+        "action": "offer_audience_builder.interview.next",
+        "submitLabel": "Answer",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "answer": {
+              "type": "string",
+              "title": "Your answer (leave empty to see the current question)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "slot": "outreach.assets",
+      "id": "offer-brief-versions",
+      "title": "Versions",
+      "tab": {
+        "id": "offer",
+        "title": "Offer brief"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "offer_audience_builder.brief.versions",
+          "args": {}
+        },
+        "columns": [
+          {
+            "key": "citation",
+            "label": "Version"
+          },
+          {
+            "key": "source",
+            "label": "Made by"
+          },
+          {
+            "key": "whoWeHelp",
+            "label": "Who you help"
+          },
+          {
+            "key": "createdAt",
+            "label": "Saved",
+            "format": "date"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "outreach.assets",
+      "id": "offer-brief-drafts",
+      "title": "Drafts and their version",
+      "tab": {
+        "id": "offer",
+        "title": "Offer brief"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "offer_audience_builder.grounding.list",
+          "args": {}
+        },
+        "columns": [
+          {
+            "key": "dispatchId",
+            "label": "Draft"
+          },
+          {
+            "key": "citation",
+            "label": "Grounded in"
+          },
+          {
+            "key": "createdAt",
+            "label": "Written",
+            "format": "date"
+          }
+        ]
+      }
+    }
+  ],
+  "events": {
+    "emits": [
+      "offer_brief.saved"
+    ],
+    "consumes": [
+      "ai.draft.created"
+    ]
+  },
+  "migrations": "migrations",
+  "wizard": {
+    "recommendedFor": []
+  }
+}

@@ -1,0 +1,700 @@
+{
+  "manifestVersion": 1,
+  "id": "b2b-databases",
+  "name": "B2B databases",
+  "summary": "Find the people to contact in a B2B directory: check how many match, confirm the number, then fetch only those people and save the ones you choose to Contacts. Contact details are a separate paid step.",
+  "version": "1.7.0",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "people.search@1"
+  ],
+  "providers": [
+    {
+      "id": "leadocean",
+      "logo": "logos/leadocean.svg",
+      "name": "LeadOcean",
+      "shortName": "LeadOcean",
+      "tagline": "Find buyers by role, industry and country",
+      "listPrice": { "model": "free_plan", "url": "https://leadocean.io/pricing", "checkedOn": "2026-12-25", "note": "Free plan: 1,000 records once, with API access. Paid plans from $97 a month." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Largest free start with API access of the choices here: 1,000 records",
+      "vendor": "leadocean",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.leadocean.io"
+      ],
+      "signupUrl": "https://leadocean.io",
+      "keyUrl": "https://app.leadocean.io/keys",
+      "bestFor": "People and company data in one place, with role, country, industry and company-size filters",
+      "priceNote": "Each person fetched uses one record of your plan; counting is free",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.02
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0.02
+          },
+          "cancel": {
+            "maxUsd": 0
+          },
+          "options": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One record per person returned; counting is free. Solo: $97 a month for 150,000 records a week, 600,000 in four weeks: $0.00016 each, counted as $0.0002. A page of 100 people: $0.02. The records billed are read from the answer. Listing filter values (options) is free."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "apollo",
+      "logo": "logos/apollo.svg",
+      "name": "Apollo (your own key)",
+      "shortName": "Apollo",
+      "tagline": "Search people by title, company and place",
+      "listPrice": { "model": "contact", "url": "https://www.apollo.io/pricing", "checkedOn": "2026-12-25", "note": "Apollo says API access is on its Custom plans." },
+      "mode": "api",
+      "vendor": "apollo",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apollo.io"
+      ],
+      "signupUrl": "https://app.apollo.io/#/signup",
+      "keyUrl": "https://developer.apollo.io/#/keys",
+      "bestFor": "Searching Apollo by title, company and place; gives first names, titles and company names only",
+      "priceNote": "No credits used; free plan up to 600 searches a day, paid plans up to 50,000 a day",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "Apollo's People API Search uses no credits; it is limited by the number of calls of your plan."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "keywords",
+        "companyDomains",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "people-data-labs",
+      "logo": "logos/people-data-labs.png",
+      "name": "People Data Labs",
+      "shortName": "People Data Labs",
+      "tagline": "Search people worldwide with many filters",
+      "listPrice": { "model": "free_plan", "url": "https://www.peopledatalabs.com/pricing/person", "checkedOn": "2026-12-25", "note": "Free plan: 100 credits a month, contact details hidden. Pro from $98 a month." },
+      "mode": "api",
+      "vendor": "people-data-labs",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.peopledatalabs.com"
+      ],
+      "signupUrl": "https://dashboard.peopledatalabs.com/signup",
+      "keyUrl": "https://dashboard.peopledatalabs.com/api-keys",
+      "bestFor": "A large global people database with detailed filters",
+      "priceNote": "One credit per person returned, about $0.28 on the Pro plan; counting uses one credit",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 28
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0.28
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 28
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One credit per person returned. Pro: $98 for 350 credits, $0.28 each. A page of 100 people: $28; a count returns one person: $0.28. A search that finds nobody costs nothing."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "name": "Apify (ready-made lead searches)",
+      "shortName": "Apify",
+      "tagline": "Run ready-made lead searches, pay per run",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "vendor": "apify",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apify.com"
+      ],
+      "signupUrl": "https://console.apify.com/sign-up",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Three ready-made lead searches (Leads Scraper, Leads Finder, LinkedIn profiles); pick one in the settings",
+      "priceNote": "Paid per run from your Apify balance, about $2 to $8 per 1,000 people",
+      "pricing": {
+        "billing": "money",
+        "default": {
+          "maxUsd": 25
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 25
+          },
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "A search is held at its own limit, never above $25, which is also sent to Apify as maxTotalChargeUsd. Most for 1,000 people: Leads Scraper $1.71, Leads Finder $2.02, LinkedIn profiles $8. The real cost is read from the run. Counting, reading and stopping cost nothing."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "prospeo",
+      "logo": "logos/prospeo.png",
+      "name": "Prospeo",
+      "shortName": "Prospeo",
+      "tagline": "Find B2B contacts with many exact filters",
+      "listPrice": { "model": "free_plan", "url": "https://prospeo.io/pricing", "checkedOn": "2026-12-25", "note": "Free plan: 100 credits a month. Paid plans from $49 a month." },
+      "mode": "api",
+      "vendor": "prospeo",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.prospeo.io"
+      ],
+      "signupUrl": "https://prospeo.io/sign-up",
+      "keyUrl": "https://app.prospeo.io/api",
+      "bestFor": "Fresh B2B contacts with many filters (title, seniority, company size, industry)",
+      "priceNote": "1 credit per page of up to 25 people; a count uses 1 credit; a page repeated within 30 days is free",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.196
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0.049
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0.196
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One credit per page of up to 25 people. Starter: $49 for 1,000 credits, $0.049 each. 100 people are 4 pages: $0.196; a count is one page: $0.049. A page repeated within 30 days is free, as the answer says."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "icypeas",
+      "logo": "logos/icypeas.png",
+      "name": "Icypeas",
+      "shortName": "Icypeas",
+      "tagline": "Find B2B contacts, strongest in Europe",
+      "listPrice": { "model": "subscription", "amount": 19, "currency": "USD", "unit": "mo", "url": "https://www.icypeas.com/pricing", "checkedOn": "2026-12-25", "note": "1,000 credits a month on Basic; 50 free credits at sign-up." },
+      "mode": "api",
+      "vendor": "icypeas",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "app.icypeas.com"
+      ],
+      "signupUrl": "https://app.icypeas.com/create-account",
+      "keyUrl": "https://app.icypeas.com/bo/api",
+      "bestFor": "A large B2B contact base, strong in Europe; no seniority or department filter",
+      "priceNote": "Counting is free; 0.02 credit per person found",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.038
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0.038
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "0.02 credit per person; counting is free. Basic: $19 for 1,000 credits, $0.019 each. A page of 100 people: 2 credits, $0.038."
+      },
+      "filterFields": [
+        "titles",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "lusha",
+      "logo": "logos/lusha.png",
+      "name": "Lusha",
+      "shortName": "Lusha",
+      "tagline": "Find decision makers by title and company",
+      "listPrice": { "model": "free_plan", "url": "https://www.lusha.com/pricing/", "checkedOn": "2026-12-25", "note": "Free plan: 40 credits a month with rate-limited API. Paid from $49.90 a month." },
+      "mode": "api",
+      "vendor": "lusha",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.lusha.com"
+      ],
+      "signupUrl": "https://auth.lusha.com/signup",
+      "keyUrl": "https://dashboard.lusha.com/api/manage-api-keys",
+      "bestFor": "Finding decision makers by title, department, country and company, with a count first",
+      "priceNote": "Up to one credit per person returned, about $0.12; counting reads one page of 10 people",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 12.475
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 1.2475
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 12.475
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "At most one credit per person returned. $49.90 for 400 credits: $0.12475 each. A page of 100 people: $12.475; a count is Lusha's smallest page, 10 people: $1.2475. The credits really charged are read from the answer."
+      },
+      "filterFields": [
+        "titles",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "rocketreach",
+      "logo": "logos/rocketreach.png",
+      "name": "RocketReach",
+      "shortName": "RocketReach",
+      "tagline": "Find professionals by title and company",
+      "mode": "api",
+      "vendor": "rocketreach",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.rocketreach.co"
+      ],
+      "signupUrl": "https://rocketreach.co/signup",
+      "keyUrl": "https://rocketreach.co/account?section=nav_gen_api",
+      "bestFor": "Finding people by job title and company in a large professional database (no contact details)",
+      "priceNote": "Searching uses no lookup credits; it cannot count an audience first",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "Searching uses no lookup credits. An account on RocketReach's Universal Credits pays one credit per page of up to 100 people, at a price agreed with RocketReach and not published. RocketReach cannot count, so no count call is made."
+      },
+      "filterFields": [
+        "titles",
+        "seniorities",
+        "departments",
+        "keywords",
+        "companyDomains",
+        "industries",
+        "employeeRanges",
+        "countries"
+      ]
+    },
+    {
+      "id": "hunter",
+      "logo": "logos/hunter.png",
+      "name": "Hunter (one company domain)",
+      "shortName": "Hunter",
+      "tagline": "List the people known at one company site",
+      "listPrice": { "model": "subscription", "amount": 49, "currency": "EUR", "unit": "mo", "url": "https://hunter.io/pricing", "checkedOn": "2026-12-25", "note": "Starter plan: 2,000 credits a month. A free plan with 50 credits a month exists." },
+      "mode": "api",
+      "vendor": "hunter",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.hunter.io"
+      ],
+      "signupUrl": "https://hunter.io/users/sign_up",
+      "keyUrl": "https://hunter.io/api-keys",
+      "bestFor": "The people Hunter knows at one company website",
+      "priceNote": "One credit per 10 people returned; counting is free",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0.3
+        },
+        "methods": {
+          "count": {
+            "maxUsd": 0
+          },
+          "start": {
+            "maxUsd": 0
+          },
+          "status": {
+            "maxUsd": 0.3
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One credit per 10 addresses returned, rounded up; counting is free. Starter: EUR 49 for 2,000 credits, about $0.03 each. A page of 100 people: 10 credits, $0.30. The credits really used are read from the answer."
+      },
+      "filterFields": [
+        "companyDomains"
+      ]
+    },
+    {
+      "id": "companies-house",
+      "logo": "logos/companies-house.svg",
+      "name": "Companies House (UK register)",
+      "shortName": "Companies House",
+      "tagline": "Look up the official UK company records",
+      "listPrice": { "model": "free", "url": "https://developer.company-information.service.gov.uk/get-started", "checkedOn": "2026-12-25", "note": "Free with a developer key." },
+      "mode": "api",
+      "vendor": "companies-house",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.company-information.service.gov.uk"
+      ],
+      "signupUrl": "https://developer.company-information.service.gov.uk/get-started",
+      "keyUrl": "https://developer.company-information.service.gov.uk/manage-applications",
+      "bestFor": "Official UK company records (no people search)",
+      "priceNote": "Free with a Companies House developer key",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Free with a Companies House developer key."
+      },
+      "filterFields": []
+    },
+    {
+      "id": "gleif",
+      "logo": "logos/gleif.svg",
+      "name": "GLEIF (company identifiers)",
+      "shortName": "GLEIF",
+      "tagline": "Look up legal company IDs worldwide, free",
+      "listPrice": { "model": "free", "url": "https://www.gleif.org/en/lei-data/gleif-api", "checkedOn": "2026-12-25", "note": "Free, no key needed." },
+      "mode": "api",
+      "vendor": "gleif",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [
+        "api.gleif.org"
+      ],
+      "signupUrl": "https://www.gleif.org/en/lei-data/gleif-api",
+      "bestFor": "Legal entity identifiers of companies worldwide (no people search)",
+      "priceNote": "Free, no key needed",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Free public API."
+      },
+      "filterFields": []
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "sourceRights": "provider_licensed",
+  "limits": {
+    "default": {
+      "perRun": 500,
+      "maxCostUsdPerRun": 25
+    }
+  },
+  "events": {
+    "emits": [
+      "b2b_databases.counted",
+      "b2b_databases.search_started",
+      "b2b_databases.imported",
+      "b2b_databases.revealed"
+    ],
+    "consumes": []
+  },
+  "actions": [
+    {
+      "id": "b2b_databases.count",
+      "title": "Count matching people",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "b2b_databases.search.start",
+      "title": "Fetch the counted people",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "b2b_databases.searches.refresh",
+      "title": "Fetch new results",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "b2b_databases.searches.list",
+      "title": "Counts and searches",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "b2b_databases.results.list",
+      "title": "People found",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "b2b_databases.results.import",
+      "title": "Save people to Contacts",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "b2b_databases.contacts.reveal",
+      "title": "Reveal contact details",
+      "effects": [
+        "write",
+        "spend",
+        "discloses_pii"
+      ]
+    },
+    {
+      "id": "b2b_databases.settings.update",
+      "title": "B2B databases settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "prospecting": {
+    "sources": [
+      {
+        "id": "b2b",
+        "title": "B2B directory",
+        "mode": "search",
+        "resultKind": "person",
+        "count": "metered",
+        "actions": {
+          "estimate": "b2b_databases.count",
+          "start": "b2b_databases.search.start",
+          "runs": "b2b_databases.searches.list",
+          "results": "b2b_databases.results.list",
+          "save": "b2b_databases.results.import",
+          "refresh": "b2b_databases.searches.refresh"
+        },
+        "filtersSchemaRef": "dist/filters.schema.json",
+        "columns": [
+          {
+            "key": "title",
+            "label": "Title"
+          },
+          {
+            "key": "company",
+            "label": "Company"
+          },
+          {
+            "key": "domain",
+            "label": "Website"
+          },
+          {
+            "key": "linkedinUrl",
+            "label": "LinkedIn",
+            "format": "link"
+          },
+          {
+            "key": "country",
+            "label": "Country"
+          }
+        ]
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "b2b-settings",
+      "title": "B2B databases settings",
+      "view": {
+        "type": "form",
+        "action": "b2b_databases.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "maxRecordsPerRun": {
+              "type": "integer",
+              "title": "Most records one search may fetch",
+              "minimum": 1,
+              "maximum": 5000,
+              "default": 500
+            },
+            "estimatedCostPerRecordUsd": {
+              "type": "number",
+              "title": "Your own price per person (USD, optional)",
+              "description": "Leave it empty: each provider's list price then counts. Fill it in when your plan is cheaper or dearer.",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "apifyPreset": {
+              "type": "string",
+              "title": "Which Apify search the Apify option runs",
+              "description": "Leads Scraper (leads-scraper): people with work emails, about $1.70 per 1,000, at least 100 per search. Leads Finder (leads-finder): about $2 per 1,000, $0.50 at the least; you approve it once in the Apify Console first. LinkedIn profile search (linkedin-profiles): public profiles, no emails, about $8 per 1,000.",
+              "enum": [
+                "leads-finder",
+                "leads-scraper",
+                "linkedin-profiles"
+              ],
+              "default": "leads-scraper"
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas"
+    ],
+    "order": 10
+  }
+}

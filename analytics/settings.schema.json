@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Analytics and attribution settings",
+  "type": "object",
+  "properties": {
+    "umamiUrl": {
+      "type": "string",
+      "title": "Umami address (only when you choose Umami), for example https://stats.example.com"
+    }
+  },
+  "additionalProperties": false
+}

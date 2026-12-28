@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Website visitors",
+  "description": "A feed: companies arrive from the provider webhook, so there are no filters.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false
+}

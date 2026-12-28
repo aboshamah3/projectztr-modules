@@ -1,0 +1,13 @@
+ztr verification module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Third-party notices
+===================
+
+This module bundles @activepieces/piece-hunter 0.2.2 (MIT License),
+Copyright (c) 2022 Activepieces Inc., run through @ztr/piece-host.
+
+The disposable-domain and role-address lists in src/data/ were written for
+this module and are licensed under the Apache License, Version 2.0.

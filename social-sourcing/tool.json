@@ -1,0 +1,233 @@
+{
+  "manifestVersion": 1,
+  "id": "social-sourcing",
+  "name": "Social sourcing",
+  "summary": "Watch Reddit for keywords that show buying intent and see each matching post as a signal. A post only becomes a person when you save it to Contacts, with your attestation.",
+  "version": "1.2.7",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "signal.watch@1"
+  ],
+  "providers": [
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "vendor": "apify",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Finding Reddit posts that show buying intent",
+      "priceNote": "Billed by Apify per run, from your Apify balance",
+      "pricing": {
+        "default": {
+          "maxUsd": 5
+        },
+        "methods": {
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "Only a start costs money: about $0.0018 for a post, and at most the cost limit of the watch, which goes to Apify as maxTotalChargeUsd ($5 without one). Reading and stopping a run are free.",
+        "billing": "money"
+      },
+      "name": "Apify",
+      "shortName": "Apify",
+      "tagline": "Find Reddit posts that show buying intent",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apify.com"
+      ],
+      "recommended": true,
+      "recommendedReason": "Pay-per-result Reddit scraper; each run stops at your cost limit",
+      "signupUrl": "https://console.apify.com/sign-up"
+    },
+    {
+      "id": "scrapecreators",
+      "logo": "logos/scrapecreators.svg",
+      "name": "ScrapeCreators",
+      "shortName": "ScrapeCreators",
+      "tagline": "Search Reddit posts for your buyers' words",
+      "listPrice": { "model": "usage", "amount": 47, "currency": "USD", "unit": "25,000 credits", "url": "https://scrapecreators.com/", "checkedOn": "2026-12-25", "note": "100 free credits; credits never expire, no subscription." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.scrapecreators.com"
+      ],
+      "signupUrl": "https://app.scrapecreators.com/",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.04
+        },
+        "methods": {
+          "start": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One request, one credit, for each keyword: at most 20 x $0.00188 ($47 for 25,000 credits) = $0.0376. Later polls read what is stored and are free.",
+        "billing": "credits"
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "medium",
+  "actions": [
+    {
+      "id": "social_sourcing.watches.create",
+      "title": "Watch social posts",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "social_sourcing.watches.refresh",
+      "title": "Fetch new matches",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "social_sourcing.watches.list",
+      "title": "Watches",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "social_sourcing.matches.list",
+      "title": "Matches",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "social_sourcing.matches.import",
+      "title": "Save matches to Contacts",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "social_sourcing.matches.dismiss",
+      "title": "Dismiss matches",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "social_sourcing.settings.update",
+      "title": "Social sourcing settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "prospecting": {
+    "sources": [
+      {
+        "id": "social",
+        "title": "Social mentions",
+        "mode": "watch",
+        "resultKind": "person",
+        "count": "none",
+        "actions": {
+          "start": "social_sourcing.watches.create",
+          "runs": "social_sourcing.watches.list",
+          "results": "social_sourcing.matches.list",
+          "save": "social_sourcing.matches.import"
+        },
+        "filtersSchemaRef": "schemas/filters.json",
+        "columns": [
+          {
+            "key": "text",
+            "label": "Post"
+          },
+          {
+            "key": "url",
+            "label": "Link",
+            "format": "link"
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "format": "badge"
+          },
+          {
+            "key": "matchedAt",
+            "label": "Posted",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Dismiss",
+            "action": "social_sourcing.matches.dismiss",
+            "args": {
+              "matchIds": [
+                "$row.resultId"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "social-settings",
+      "title": "Social sourcing settings",
+      "view": {
+        "type": "form",
+        "action": "social_sourcing.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "maxCostUsdPerRun": {
+              "type": "number",
+              "title": "Stop a watch when it has cost more than (USD)",
+              "default": 5,
+              "minimum": 0.01
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "sourceRights": "user_attested",
+  "migrations": "migrations",
+  "limits": {
+    "default": {
+      "perRun": 500,
+      "maxCostUsdPerRun": 5
+    }
+  },
+  "events": {
+    "emits": [
+      "social_sourcing.watch_started",
+      "social_sourcing.signal_found",
+      "social_sourcing.imported"
+    ],
+    "consumes": []
+  }
+}

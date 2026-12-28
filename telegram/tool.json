@@ -1,0 +1,123 @@
+{
+  "manifestVersion": 1,
+  "id": "telegram",
+  "name": "Telegram",
+  "summary": "Replies on Telegram to people who wrote to your bot first, each message approved by you, and shows their messages.",
+  "version": "1.4.2",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["message.send@1"],
+  "providers": [
+    {
+      "id": "bot",
+      "logo": "logos/telegram.svg",
+      "pricing": { "default": { "maxUsd": 0 }, "billing": "none", "note": "The Telegram Bot API is free." },
+      "name": "Telegram bot",
+      "shortName": "Telegram bot",
+      "tagline": "Answer people who wrote to your Telegram bot",
+      "listPrice": { "model": "free", "url": "https://core.telegram.org/bots/faq", "checkedOn": "2026-12-25", "note": "The Telegram Bot API is free." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Telegram's official Bot API: free, a token from @BotFather, and no risk to a personal account",
+      "auth": { "type": "api_key" },
+      "egress": ["api.telegram.org"],
+      "signupUrl": "https://core.telegram.org/bots/tutorial",
+      "keyUrl": "https://t.me/BotFather"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [
+      "telegram.message.received"
+    ],
+    "consumes": [
+      "webhook.received"
+    ],
+    "timeline": [
+      {
+        "type": "telegram.message.received",
+        "title": "Replied on Telegram",
+        "link": "inbox"
+      }
+    ]
+  },
+  "webhooks": [{ "slug": "telegram.bot", "verify": "telegram-secret-token" }],
+  "actions": [
+    { "id": "telegram.status", "title": "Telegram bot status", "effects": ["read"] },
+    { "id": "telegram.threads.list", "title": "Telegram conversations", "effects": ["read"] },
+    { "id": "telegram.messages.list", "title": "Telegram messages", "effects": ["read"] },
+    { "id": "telegram.chats.link", "title": "Link Telegram chat to person", "effects": ["write"] },
+    { "id": "telegram.send", "title": "Send Telegram message", "effects": ["write", "spend"] },
+    { "id": "telegram.inbox.threads", "title": "Telegram inbox threads", "effects": ["read"] },
+    { "id": "telegram.inbox.messages", "title": "Telegram inbox messages", "effects": ["read"] },
+    { "id": "telegram.inbox.reply", "title": "Reply on Telegram", "effects": ["write", "spend"] },
+    { "id": "telegram.inbox.link", "title": "Link Telegram thread to contact", "effects": ["write"] },
+    { "id": "telegram.inbox.unlink", "title": "Unlink Telegram thread", "effects": ["write"] },
+    { "id": "telegram.steps.eligibility", "title": "Telegram step eligibility", "effects": ["read"] },
+    { "id": "telegram.steps.prepare", "title": "Prepare Telegram step", "effects": ["read"] }
+  ],
+  "outreach": {
+    "steps": [
+      {
+        "kind": "telegram_message",
+        "title": "Telegram message",
+        "channel": "telegram",
+        "configSchemaRef": "./settings.schema.json#/$defs/telegramMessageStep",
+        "eligibility": "telegram.steps.eligibility",
+        "prepare": "telegram.steps.prepare",
+        "warning": "Only people who started your bot can receive this."
+      }
+    ]
+  },
+  "inbox": {
+    "channels": [
+      {
+        "id": "telegram",
+        "title": "Telegram",
+        "channel": "telegram",
+        "readOnly": false,
+        "actions": {
+          "threads": "telegram.inbox.threads",
+          "messages": "telegram.inbox.messages",
+          "reply": "telegram.inbox.reply",
+          "linkPerson": "telegram.inbox.link",
+          "unlinkPerson": "telegram.inbox.unlink"
+        },
+        "warning": "A bot cannot write first. Only people who started your bot can be messaged."
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "telegram-bot-status",
+      "title": "Telegram bot",
+      "view": {
+        "type": "status",
+        "source": { "action": "telegram.status" },
+        "stateKey": "state",
+        "messageKey": "message"
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "telegram-messages",
+      "title": "Telegram",
+      "group": "outreach",
+      "view": {
+        "type": "table",
+        "source": { "action": "telegram.messages.list", "args": { "personId": "$context.personId", "limit": 50 } },
+        "columns": [
+          { "key": "receivedAt", "label": "Received", "format": "date" },
+          { "key": "body", "label": "Message" }
+        ]
+      }
+    }
+  ]
+}

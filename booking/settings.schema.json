@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Meeting booking settings",
+  "type": "object",
+  "properties": {
+    "calComEventSlug": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$", "title": "Cal.com event type (the last part of its link, e.g. 30min)" },
+    "calendlyEventSlug": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$", "title": "Calendly event type (the last part of its link)" },
+    "builtinReplyTo": { "type": "string", "format": "email", "maxLength": 320, "title": "Built-in option: the address people write to with the time they pick" },
+    "builtinWorkdayStartHour": { "type": "integer", "minimum": 0, "maximum": 23, "default": 9, "title": "Built-in option: first bookable hour (UTC)" },
+    "builtinWorkdayEndHour": { "type": "integer", "minimum": 1, "maximum": 24, "default": 17, "title": "Built-in option: end of the bookable day (UTC)" },
+    "builtinSlotMinutes": { "type": "integer", "minimum": 15, "maximum": 240, "default": 30, "title": "Built-in option: meeting length (minutes)" },
+    "builtinDays": { "type": "integer", "minimum": 1, "maximum": 21, "default": 7, "title": "Built-in option: days ahead to offer" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,10 @@
+ztr enrichment module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Third-party notices
+===================
+
+This module bundles zod 4.6.7 (MIT License), Copyright (c) 2025 Colin McDonnell.
+No vendor SDK is bundled: every provider is called over its HTTP API.

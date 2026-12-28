@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "B2B databases settings",
+  "type": "object",
+  "properties": {
+    "maxRecordsPerRun": {
+      "type": "integer",
+      "title": "Most records one search may fetch",
+      "minimum": 1,
+      "maximum": 5000,
+      "default": 500
+    },
+    "estimatedCostPerRecordUsd": {
+      "type": "number",
+      "title": "Your own price per person (USD, optional)",
+      "description": "Leave it empty: each provider's list price then counts. Fill it in when your plan is cheaper or dearer.",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "apifyPreset": {
+      "type": "string",
+      "title": "Which Apify search the Apify option runs",
+      "description": "Leads Scraper (leads-scraper): people with work emails, about $1.70 per 1,000, at least 100 per search. Leads Finder (leads-finder): about $2 per 1,000, $0.50 at the least; you approve it once in the Apify Console first. LinkedIn profile search (linkedin-profiles): public profiles, no emails, about $8 per 1,000.",
+      "enum": [
+        "leads-finder",
+        "leads-scraper",
+        "linkedin-profiles"
+      ],
+      "default": "leads-scraper"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+ztr intent-signals module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Bundled third-party packages: @ztr/sdk (Apache-2.0), zod (MIT), drizzle-orm (Apache-2.0), apify-client
+(Apache-2.0, through @ztr/sdk/providers/apify) and its dependencies.

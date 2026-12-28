@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Voice settings",
+  "type": "object",
+  "properties": {
+    "fromNumber": {
+      "type": "string",
+      "title": "Calling number (Retell)",
+      "description": "The number calls come from, bought or imported in Retell and bound to your agent, in international format, for example +14155550100.",
+      "pattern": "^\\+[1-9][0-9]{6,14}$"
+    },
+    "retellAgentId": {
+      "type": "string",
+      "title": "Agent id (Retell, optional)",
+      "description": "Use this Retell agent instead of the one bound to the calling number.",
+      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+    },
+    "vapiAssistantId": {
+      "type": "string",
+      "title": "Assistant id (Vapi)",
+      "description": "The Vapi assistant that makes the calls.",
+      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+    },
+    "vapiPhoneNumberId": {
+      "type": "string",
+      "title": "Phone number id (Vapi)",
+      "description": "The id of the Vapi phone number calls come from (not the number itself).",
+      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "callStep": {
+      "title": "AI call step",
+      "type": "object",
+      "properties": {
+        "script": {
+          "type": "string",
+          "title": "Call script",
+          "description": "What the AI agent should say and do. May use {{first_name}}, {{company}} and {{sender_name}}. The AI disclosure line is put before it.",
+          "minLength": 1,
+          "maxLength": 9000
+        }
+      },
+      "required": [
+        "script"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

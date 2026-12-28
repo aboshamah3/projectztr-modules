@@ -1,0 +1,8 @@
+ztr voice module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+The built module (dist/index.js) bundles:
+- zod (MIT License)
+- drizzle-orm (Apache License 2.0)

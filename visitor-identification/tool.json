@@ -1,0 +1,203 @@
+{
+  "manifestVersion": 1,
+  "id": "visitor-identification",
+  "name": "Visitor identification",
+  "summary": "See which companies visit your website and which pages they read. It identifies companies only, never individual people, and loads its tracking script only after a visitor accepts your consent banner.",
+  "version": "1.2.3",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "visitor.identify@1"
+  ],
+  "providers": [
+    {
+      "id": "snitcher",
+      "logo": "logos/snitcher.png",
+      "name": "Snitcher",
+      "shortName": "Snitcher",
+      "tagline": "See which companies visit your website",
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.snitcher.com"
+      ],
+      "recommended": true,
+      "bestFor": "Company-level visitor identification with a webhook",
+      "listPrice": { "model": "subscription", "amount": 49, "currency": "USD", "unit": "mo", "url": "https://www.snitcher.com/pricing", "checkedOn": "2026-12-25", "note": "Starter, billed yearly: 600 companies a year, low-volume API, webhooks by hand. Automatic from Scale, $199." },
+      "signupUrl": "https://www.snitcher.com/",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    },
+    {
+      "id": "leadfeeder",
+      "logo": "logos/leadfeeder.svg",
+      "name": "Leadfeeder",
+      "shortName": "Leadfeeder",
+      "tagline": "Identify companies browsing your website",
+      "listPrice": { "model": "subscription", "amount": 113, "currency": "EUR", "unit": "mo", "url": "https://www.leadfeeder.com/pricing/", "checkedOn": "2026-12-25", "note": "Discover billed monthly; the free Lite plan has no API." },
+      "bestFor": "Checks your key only: visits do not arrive yet, as Leadfeeder signs no webhook",
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.leadfeeder.com"
+      ],
+      "signupUrl": "https://www.leadfeeder.com/",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Paid by your plan with the vendor; no charge per call."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "medium",
+  "actions": [
+    {
+      "id": "visitor_identification.ingest",
+      "title": "Record identified visits",
+      "effects": [
+        "write"
+      ],
+      "mcp": "hidden"
+    },
+    {
+      "id": "visitor_identification.companies.list",
+      "title": "Visiting companies",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "visitor_identification.feed",
+      "title": "Website visitors feed",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "visitor_identification.companies.save",
+      "title": "Save companies to Contacts",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "visitor_identification.snippet",
+      "title": "Website tracking snippet",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "visitor_identification.settings.update",
+      "title": "Visitor identification settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "prospecting": {
+    "sources": [
+      {
+        "id": "visitors",
+        "title": "Website visitors",
+        "mode": "feed",
+        "resultKind": "company",
+        "count": "none",
+        "actions": {
+          "start": "visitor_identification.feed",
+          "runs": "visitor_identification.feed",
+          "results": "visitor_identification.companies.list",
+          "save": "visitor_identification.companies.save"
+        },
+        "filtersSchemaRef": "schemas/filters.json",
+        "columns": [
+          {
+            "key": "visitCount",
+            "label": "Visits"
+          },
+          {
+            "key": "pages",
+            "label": "Pages (latest visit)"
+          },
+          {
+            "key": "lastSeenAt",
+            "label": "Last visit",
+            "format": "date"
+          },
+          {
+            "key": "firstSeenAt",
+            "label": "First visit",
+            "format": "date"
+          }
+        ],
+        "warning": "Shows companies, not individual people. A consent banner is needed for visitors from the EU.",
+        "rowActions": [
+          {
+            "label": "Contacts at this company",
+            "href": "/contacts?q=$row.domain"
+          }
+        ]
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "visitor-settings",
+      "title": "Visitor identification settings",
+      "view": {
+        "type": "form",
+        "action": "visitor_identification.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "trackingScriptUrl": {
+              "type": "string",
+              "title": "Tracking script URL from your provider (https)"
+            },
+            "consentCookie": {
+              "type": "string",
+              "title": "Cookie your consent banner sets",
+              "default": "ztr_consent"
+            },
+            "consentValue": {
+              "type": "string",
+              "title": "Value that means the visitor accepted",
+              "default": "granted"
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "slug": "visitors.snitcher",
+      "verify": "hmac-sha256"
+    },
+    {
+      "slug": "visitors.leadfeeder",
+      "verify": "hmac-sha256"
+    }
+  ]
+}

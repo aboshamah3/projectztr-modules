@@ -1,0 +1,272 @@
+{
+  "manifestVersion": 1,
+  "id": "scoring",
+  "name": "Scoring",
+  "summary": "Scores every person on how well they fit your offer and how ready they look to buy, and shows the fit in the details of each contact.",
+  "version": "1.4.0",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "find-emails",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in",
+      "shortName": "Built-in scoring",
+      "tagline": "See which leads fit your offer the best",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "auth": {
+        "type": "none"
+      },
+      "egress": [],
+      "recommendedReason": "Rules run on your own server with no key; AI scoring is optional",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; AI calls are priced and reserved by the AI service."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "low",
+  "actions": [
+    {
+      "id": "scoring.score_person",
+      "title": "Score a person",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "scoring.estimate_fit",
+      "title": "Estimate fit",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "scoring.get",
+      "title": "Get a score",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "scoring.breakdown",
+      "title": "Score breakdown",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "scoring.list",
+      "title": "Scores for people",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "scoring.signals.record",
+      "title": "Record an intent signal",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "scoring.settings.update",
+      "title": "Scoring settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "person.list.columns",
+      "id": "scoring-column",
+      "title": "Score",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "scoring.list",
+          "args": {
+            "personIds": "$context.personIds"
+          }
+        },
+        "columns": [
+          {
+            "key": "score",
+            "label": "Score"
+          },
+          {
+            "key": "intent",
+            "label": "Intent"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "scoring-summary",
+      "title": "Score",
+      "group": "data",
+      "view": {
+        "type": "detail",
+        "source": {
+          "action": "scoring.get",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "fields": [
+          {
+            "key": "fit",
+            "label": "Fit score"
+          },
+          {
+            "key": "intent",
+            "label": "Intent score"
+          },
+          {
+            "key": "band",
+            "label": "Rating",
+            "format": "badge"
+          },
+          {
+            "key": "computedAt",
+            "label": "Computed",
+            "format": "date"
+          }
+        ]
+      }
+    },
+    {
+      "slot": "person.detail.tabs",
+      "id": "scoring-breakdown",
+      "title": "Score breakdown",
+      "group": "data",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "scoring.breakdown",
+          "args": {
+            "personId": "$context.personId"
+          }
+        },
+        "columns": [
+          {
+            "key": "group",
+            "label": "Part",
+            "format": "badge"
+          },
+          {
+            "key": "label",
+            "label": "Rule"
+          },
+          {
+            "key": "points",
+            "label": "Points"
+          },
+          {
+            "key": "note",
+            "label": "Why"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Recompute",
+            "action": "scoring.score_person",
+            "args": {
+              "personId": "$context.personId"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.tool",
+      "id": "scoring-settings",
+      "title": "Scoring settings",
+      "view": {
+        "type": "form",
+        "action": "scoring.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "targetTitles": {
+              "type": "string",
+              "title": "Target job titles (comma separated)"
+            },
+            "excludeKeywords": {
+              "type": "string",
+              "title": "Never score these (comma separated)"
+            },
+            "targetCountries": {
+              "type": "string",
+              "title": "Target countries (comma separated)"
+            },
+            "aiRubric": {
+              "type": "boolean",
+              "title": "Also score with AI against my offer",
+              "default": false
+            },
+            "intentHalfLifeDays": {
+              "type": "integer",
+              "title": "Days until a buying signal counts half",
+              "default": 30
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "migrations": "migrations",
+  "limits": {
+    "default": {
+      "perRun": 500,
+      "maxCostUsdPerRun": 1
+    }
+  },
+  "events": {
+    "emits": [
+      "score.updated",
+      "scoring.unscored"
+    ],
+    "consumes": [
+      "person.created",
+      "person.updated",
+      "enquiry.received",
+      "import.completed",
+      "scoring.unscored",
+      "signal.recorded"
+    ],
+    "timeline": [
+      {
+        "type": "score.updated",
+        "title": "Score now {{score}}"
+      }
+    ]
+  },
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 40
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telegram settings",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": false,
+  "$defs": {
+    "telegramMessageStep": {
+      "title": "Telegram message step",
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "title": "Message",
+          "description": "The message text. May use {{first_name}}, {{company}} and {{sender_name}}.",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "body"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

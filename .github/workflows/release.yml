@@ -1,0 +1,213 @@
+# A version tag makes a release of the tools: one archive for each tool, index.json with their addresses and
+# checksums, its signature index.json.sig, and release.json. ZTR downloads a tool from here when somebody
+# installs it, and believes a list only with a signature that fits one of the two public keys it carries
+# (apps/core/src/tools/list-keys.ts in ProjectZTR).
+#
+# The signature waits for a person. Once, in the settings of this repository on GitHub, make the environment
+# "release": with yourself as required reviewer, for tags v* only, and with the private key of the list as
+# ZTR_LIST_SIGNING_KEY in it. Not among the keys of the repository itself: every workflow could read it there.
+#
+# Afterwards, in ProjectZTR: pnpm tools:pin <address of index.json>. Its next version then offers these tools.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ready:
+    name: Is everything ready?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A release names its ProjectZTR, and a published one never changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -qxE '[0-9a-f]{40}' .github/projectztr-commit || { echo "::error file=.github/projectztr-commit::Name the commit of ProjectZTR first."; exit 1; }
+          published="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "$GITHUB_REF_NAME" <<<"$published"; then
+            echo "::error::$GITHUB_REF_NAME is published already. Use a new tag."
+            exit 1
+          fi
+
+  # Its first job also refuses a commit of ProjectZTR that is not ProjectZTR's own (own-commit.sh).
+  checks:
+    needs: ready
+    uses: ./.github/workflows/checks.yml
+    with:
+      release: true
+
+  # Runs the code of both repositories and of every package, so it may only read.
+  build:
+    name: Archives and index
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Get ProjectZTR
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/ProjectZTR
+          ref: ${{ needs.checks.outputs.projectztr }}
+          persist-credentials: false
+      - name: Put this repository in as tools/
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: tools
+          persist-credentials: false
+      # Only the packages in pnpm-lock.yaml: a tool that needs another one waits until ProjectZTR has it.
+      - uses: ./.github/actions/setup
+      - run: pnpm exec turbo run build --filter='./tools/*' --filter=@ztr/cli --concurrency=2
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A version number that was released once must have the same content for ever: compare with every release.
+          # Each list comes with its signature: a file of a release can be changed later, and release.mjs checks it.
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')"
+          earlier=()
+          for tag in $tags; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern index.json --pattern index.json.sig --dir "$RUNNER_TEMP/earlier/$tag"
+            earlier+=(--previous "$RUNNER_TEMP/earlier/$tag/index.json")
+          done
+          [ ${#earlier[@]} -gt 0 ] || earlier=(--first)
+          # In lowercase, as ProjectZTR writes the account (ZTR_TOOLS_ADDRESS in its deploy/.env.template).
+          base="https://github.com/${GITHUB_REPOSITORY,,}/releases/download/$GITHUB_REF_NAME"
+          node registry/release.mjs --base "$base" --out release "${earlier[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+          # The next job waits for a person, who may be away for a weekend. After that: run all jobs again.
+          retention-days: 7
+
+  # What the owner looks at before allowing the next job. This one runs no code of a repository or of a package, as
+  # the build does: what the build says about its own list proves nothing.
+  show:
+    name: What would be signed
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Show the new versions and the checksum of the list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1000 --json tagName --jq '.[].tagName')"
+          echo '{"serial":-1,"tools":[]}' >"$RUNNER_TEMP/none.json"
+          lists=("$RUNNER_TEMP/none.json")
+          for tag in $tags; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern index.json --dir "$RUNNER_TEMP/lists/$tag"
+            lists+=("$RUNNER_TEMP/lists/$tag/index.json")
+          done
+          jq -s 'max_by(.serial // 0)' "${lists[@]}" >"$RUNNER_TEMP/newest.json"
+          sum="$(sha256sum release/index.json | cut -d ' ' -f 1)"
+          jq -rn --arg sum "$sum" --slurpfile was "$RUNNER_TEMP/newest.json" --slurpfile now release/index.json '
+            def plain: tostring | gsub("[^A-Za-z0-9.-]"; "?");
+            def versions: [.tools[] | .id as $id | .versions[] | {id: $id, version, url, sha256}];
+            ($was[0] | versions) as $old
+            | [$now[0] | versions[] | . as $v | select(any($old[]; . == $v) | not)] as $new
+            | "### The list that would be signed",
+              "",
+              "List number \($now[0].serial | plain)" + (if $was[0].serial == -1 then ". There is no earlier list."
+                else ", compared with number \($was[0].serial // 0 | plain), the newest one before it." end),
+              "",
+              (if $new == [] then "No new version." else
+                "| Tool | New version | Version before |",
+                "| --- | --- | --- |",
+                ($new[] | . as $v | [$old[] | select(.id == $v.id)] as $before
+                  | "| \(.id | plain) | \(.version | plain) | " + (
+                    if any($before[]; .version == $v.version) then "**\(.version | plain), with other content or at another address**"
+                    elif $before == [] then "none"
+                    else $before | max_by(.version | [scan("[0-9]+") | tonumber]) | .version | plain end) + " |")
+              end),
+              "",
+              "SHA-256 of index.json: `\($sum)`",
+              "",
+              "Allow the job that signs only when you know why each of these versions is new."
+          ' >>"$GITHUB_STEP_SUMMARY"
+
+  # Whoever has this key decides what every ZTR installs. So nothing runs beside it that a change in one of the
+  # two repositories or in a package could reach: no checkout, nothing installed, only openssl. Before you allow
+  # this job, look at what the tag contains and at the summary of this run (the job before).
+  sign:
+    name: Sign the list
+    needs: [build, show]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Sign index.json and check the signature
+        env:
+          ZTR_LIST_SIGNING_KEY: ${{ secrets.ZTR_LIST_SIGNING_KEY }}
+        run: |
+          key="$RUNNER_TEMP/list-signing-key.pem"
+          public="$RUNNER_TEMP/list-signing-key.pub"
+          [ -n "$ZTR_LIST_SIGNING_KEY" ] || { echo '::error::The environment "release" has no ZTR_LIST_SIGNING_KEY.'; exit 1; }
+          (umask 077; printf '%s\n' "$ZTR_LIST_SIGNING_KEY" >"$key")
+          openssl pkey -in "$key" -pubout -out "$public" || { echo '::error::ZTR_LIST_SIGNING_KEY is not a private key.'; exit 1; }
+          # Each Ed25519 public key starts like this. ZTR accepts no other kind.
+          shown="$(openssl pkey -pubin -in "$public" -outform DER | openssl base64 -A)"
+          [[ "$shown" == MCowBQYDK2VwAyEA* ]] || { echo '::error::ZTR_LIST_SIGNING_KEY is not an Ed25519 key. Make one with: ztr tool keygen'; exit 1; }
+          signature="$(openssl pkeyutl -sign -rawin -inkey "$key" -in release/index.json | openssl base64 -A)"
+          printf '%s\n' "$signature" >release/index.json.sig
+          openssl base64 -d -A -in release/index.json.sig -out "$RUNNER_TEMP/signature"
+          openssl pkeyutl -verify -rawin -pubin -inkey "$public" -sigfile "$RUNNER_TEMP/signature" -in release/index.json
+          echo "::notice::Signed. The public key, which must be in list-keys.ts of ProjectZTR: $shown"
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/list-signing-key.pem"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-release
+          path: release
+          if-no-files-found: error
+          retention-days: 7
+
+  # The only job that may write. It installs nothing and runs no code of either repository.
+  publish:
+    name: Publish
+    needs: [checks, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: signed-release
+          path: release
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROJECTZTR: ${{ needs.checks.outputs.projectztr }}
+        run: |
+          cat >notes.md <<EOF
+          ZTR downloads its tools from here by itself; there is nothing to install by hand.
+
+          Built with ProjectZTR $PROJECTZTR. To offer these tools in its next version, run there:
+
+              pnpm tools:pin https://github.com/${GITHUB_REPOSITORY,,}/releases/download/$GITHUB_REF_NAME/index.json
+          EOF
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tools ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md release/*

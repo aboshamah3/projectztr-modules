@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Enrichment waterfall settings",
+  "type": "object",
+  "properties": {
+    "siteExtraction": {
+      "type": "boolean",
+      "title": "Look on the company website first (needs the scraping tool)",
+      "default": true
+    },
+    "cacheDays": {
+      "type": "integer",
+      "title": "Reuse a found result for this many days (0 turns the cache off)",
+      "minimum": 0,
+      "maximum": 3650,
+      "default": 90
+    },
+    "alternatives": {
+      "type": "array",
+      "title": "Alternatives to try after the chosen provider, in order. Each needs its key saved as credential enrichment.<providerId>.",
+      "items": { "type": "string", "enum": ["icypeas", "hunter", "prospeo", "leadmagic", "findymail", "fullenrich", "people-data-labs"] },
+      "uniqueItems": true,
+      "default": []
+    }
+  },
+  "additionalProperties": false
+}

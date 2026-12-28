@@ -1,0 +1,115 @@
+{
+  "manifestVersion": 1,
+  "id": "voice",
+  "name": "Voice",
+  "summary": "Places AI phone calls to people who agreed to be called, each call approved by you, and keeps the result and transcript on the person.",
+  "version": "1.4.2",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["message.send@1", "voice.call@1"],
+  "providers": [
+    {
+      "id": "retell",
+      "logo": "logos/retell.svg",
+      "pricing": { "default": { "maxUsd": 4.4 }, "methods": { "send": { "maxUsd": 4.4 }, "status": { "maxUsd": 0 } }, "billing": "money", "note": "One call (send): at most 10 minutes (the limit is sent with each call) x $0.44, the top of Retell's published range, = $4.40. Its dearest AI model ($0.64 a minute) or a call to a far country (up to $0.80 a minute) can cost more. Reading a call's status is free." },
+      "name": "Retell AI",
+      "shortName": "Retell AI",
+      "tagline": "Call prospects with your Retell AI agent",
+      "listPrice": { "model": "usage", "amount": 0.07, "currency": "USD", "unit": "minute", "url": "https://www.retellai.com/pricing", "checkedOn": "2026-12-25", "note": "$0.07 to $0.44 a minute; $10 free credit." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Signed call webhooks with transcript and cost, so every result is recorded without polling",
+      "auth": { "type": "api_key" },
+      "egress": ["api.retellai.com"],
+      "signupUrl": "https://dashboard.retellai.com",
+      "keyUrl": "https://dashboard.retellai.com"
+    },
+    {
+      "id": "vapi",
+      "logo": "logos/vapi.svg",
+      "pricing": { "default": { "maxUsd": 1.5 }, "methods": { "send": { "maxUsd": 1.5 }, "status": { "maxUsd": 0 } }, "billing": "money", "note": "One call (send): at most 10 minutes (the limit is sent with each call) x $0.143, the dearest options on Vapi's price page (Vapi $0.05, model $0.045, voice $0.024, line $0.014, listening $0.01) = $1.43. Reading a call's status is free." },
+      "name": "Vapi",
+      "shortName": "Vapi",
+      "tagline": "Call prospects with your Vapi assistant",
+      "listPrice": { "model": "usage", "amount": 0.05, "currency": "USD", "unit": "minute", "url": "https://vapi.ai/pricing", "checkedOn": "2026-12-25", "note": "Platform fee; models and voices billed on top. $5 free credit." },
+      "mode": "api",
+      "auth": { "type": "api_key" },
+      "egress": ["api.vapi.ai"],
+      "signupUrl": "https://dashboard.vapi.ai",
+      "keyUrl": "https://dashboard.vapi.ai/keys"
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "migrations": "migrations",
+  "risk": "medium",
+  "events": {
+    "emits": [
+      "voice.call.ended"
+    ],
+    "consumes": [
+      "webhook.received"
+    ],
+    "timeline": [
+      {
+        "type": "voice.call.ended",
+        "title": "Call ended: {{outcome}}"
+      }
+    ]
+  },
+  "webhooks": [{ "slug": "voice.retell", "verify": "retell-signature" }],
+  "actions": [
+    { "id": "voice.call", "title": "AI phone call", "effects": ["write", "outbound", "spend"] },
+    { "id": "voice.calls.list", "title": "AI calls", "effects": ["read"] },
+    { "id": "voice.calls.refresh", "title": "Refresh AI calls", "effects": ["write"] },
+    { "id": "voice.inbox.threads", "title": "Call threads", "effects": ["read"] },
+    { "id": "voice.inbox.messages", "title": "Call transcript", "effects": ["read"] },
+    { "id": "voice.steps.eligibility", "title": "Call step eligibility", "effects": ["read"] },
+    { "id": "voice.steps.prepare", "title": "Prepare call step", "effects": ["read"] },
+    { "id": "voice.consent.record", "title": "Record call consent", "effects": ["write"] }
+  ],
+  "outreach": {
+    "steps": [
+      {
+        "kind": "call",
+        "title": "AI call",
+        "channel": "voice",
+        "configSchemaRef": "./settings.schema.json#/$defs/callStep",
+        "eligibility": "voice.steps.eligibility",
+        "prepare": "voice.steps.prepare",
+        "warning": "AI calls need the person's prior consent in the US. Only contacts with recorded consent are called."
+      }
+    ]
+  },
+  "inbox": {
+    "channels": [
+      {
+        "id": "calls",
+        "title": "Calls",
+        "channel": "voice",
+        "readOnly": true,
+        "actions": { "threads": "voice.inbox.threads", "messages": "voice.inbox.messages" },
+        "warning": "AI calls need the person's prior consent in the US."
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "person.detail.tabs",
+      "id": "voice-calls",
+      "title": "Calls",
+      "group": "outreach",
+      "warning": "AI calls need the person's prior consent in the US.",
+      "view": {
+        "type": "timeline",
+        "source": { "action": "voice.calls.list", "args": { "personId": "$context.personId", "limit": 50 } },
+        "atKey": "at",
+        "titleKey": "title",
+        "bodyKey": "body"
+      }
+    }
+  ]
+}

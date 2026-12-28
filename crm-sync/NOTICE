@@ -1,0 +1,7 @@
+ztr crm-sync module
+Copyright 2026 the ztr authors.
+
+This module is licensed under the Apache License, Version 2.0.
+
+Bundled third-party packages: @ztr/sdk (Apache-2.0), zod (MIT), drizzle-orm (Apache-2.0, its `sql` tag).
+No CRM vendor SDK is bundled: HubSpot, Attio, Pipedrive and Twenty are reached over their HTTP APIs.

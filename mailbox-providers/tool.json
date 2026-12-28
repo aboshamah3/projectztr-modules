@@ -1,0 +1,70 @@
+{
+  "manifestVersion": 1,
+  "id": "mailbox-providers",
+  "name": "Mailbox providers",
+  "summary": "Buys domains and mailboxes for sending. You see the price first, and nothing is bought without your yes.",
+  "version": "1.0.1",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": ["mailbox.provision@1"],
+  "providers": [
+    {
+      "id": "inboxkit",
+      "logo": "logos/inboxkit.png",
+      "name": "InboxKit",
+      "shortName": "InboxKit",
+      "tagline": "Buy domains, Google and Microsoft mailboxes",
+      "listPrice": { "model": "subscription", "amount": 3, "currency": "USD", "unit": "mailbox/mo", "url": "https://www.inboxkit.com/pricing", "checkedOn": "2026-12-25", "note": "Paid from a balance you add at InboxKit. Domains cost extra, for a year at a time." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Google and Microsoft mailboxes for $3 a month each, with no minimum",
+      "bestFor": "A few real Google or Microsoft mailboxes, bought from here",
+      "priceNote": "$3 per mailbox a month, from your InboxKit balance",
+      "auth": { "type": "api_key" },
+      "egress": ["api.inboxkit.com"],
+      "signupUrl": "https://app.inboxkit.com/signup",
+      "keyUrl": "https://app.inboxkit.com/settings/api",
+      "pricing": {
+        "billing": "money",
+        "default": { "maxUsd": 0 },
+        "methods": { "buyDomain": { "maxUsd": 20 }, "buyMailbox": { "maxUsd": 5 } },
+        "note": "The most one item may cost: a domain $20 a year (dearer ones are refused), a mailbox $5 a month (list price $3). The live price is read before each purchase. InboxKit takes a mailbox from your balance again every month until you cancel it. Reading, searching and cancelling cost nothing."
+      }
+    },
+    {
+      "id": "mailforge",
+      "logo": "logos/mailforge.png",
+      "name": "Mailforge",
+      "shortName": "Mailforge",
+      "tagline": "Create mailboxes on Mailforge's own servers",
+      "listPrice": { "model": "subscription", "amount": 3, "currency": "USD", "unit": "mailbox/mo", "url": "https://www.mailforge.ai/pricing", "checkedOn": "2026-12-25", "note": "At least 10 mailbox slots, so $30 a month. Slots and domains are bought on Mailforge's site." },
+      "mode": "api",
+      "bestFor": "Ten or more mailboxes on Mailforge's own mail servers",
+      "priceNote": "$3 per slot a month, at least 10 slots",
+      "auth": { "type": "api_key" },
+      "egress": ["api.mailforge.ai"],
+      "signupUrl": "https://app.mailforge.ai/signup",
+      "pricing": {
+        "billing": "credits",
+        "default": { "maxUsd": 0 },
+        "methods": { "buyMailbox": { "maxUsd": 0 } },
+        "note": "A mailbox takes a slot you already pay for on Mailforge's site ($3 a month, again every month); without a free slot Mailforge refuses it. Domains are not bought through ZTR."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": { "$ref": "./settings.schema.json" },
+  "risk": "medium",
+  "actions": [
+    { "id": "mailbox_providers.status", "title": "Mailbox provider accounts", "effects": ["read"] },
+    { "id": "mailbox_providers.domains.search", "title": "Search domains", "effects": ["read"] },
+    { "id": "mailbox_providers.orders.list", "title": "Domain and mailbox orders", "effects": ["read"] },
+    { "id": "mailbox_providers.domains.buy", "title": "Buy domains", "effects": ["write", "spend", "discloses_pii"] },
+    { "id": "mailbox_providers.mailboxes.buy", "title": "Buy mailboxes", "effects": ["write", "spend"] },
+    { "id": "mailbox_providers.mailboxes.cancel", "title": "Cancel a mailbox", "effects": ["write"] }
+  ],
+  "ui": []
+}

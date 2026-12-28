@@ -1,0 +1,254 @@
+{
+  "manifestVersion": 1,
+  "id": "source-google-maps",
+  "name": "Local leads (Google Maps)",
+  "summary": "Find local businesses on Google Maps by search and place, then save the ones you choose as companies with your attestation. Runs with your Apify key and stops at the cost limit you set.",
+  "version": "1.3.7",
+  "coreApi": "^2.1.0",
+  "kind": "connector",
+  "category": "find-contacts",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "lead.source@1"
+  ],
+  "providers": [
+    {
+      "id": "apify",
+      "logo": "logos/apify.svg",
+      "vendor": "apify",
+      "keyUrl": "https://console.apify.com/settings/integrations",
+      "bestFor": "Listing local businesses from Google Maps",
+      "priceNote": "Billed by Apify per run, from your Apify balance",
+      "pricing": {
+        "default": {
+          "maxUsd": 5
+        },
+        "methods": {
+          "status": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "Only a start costs money: about $0.004 for a place, and at most the cost limit of the search, which goes to Apify as maxTotalChargeUsd ($5 without one, $0.50 at least). Reading and stopping a run are free.",
+        "billing": "money"
+      },
+      "name": "Apify",
+      "shortName": "Apify",
+      "tagline": "Find local businesses on Google Maps",
+      "listPrice": { "model": "free_plan", "url": "https://apify.com/pricing", "checkedOn": "2026-12-25", "note": "Free plan: $5 of usage a month. Paid plans from $19 a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.apify.com"
+      ],
+      "recommended": true,
+      "recommendedReason": "Pay-per-result Maps scraper; each run stops at your cost limit",
+      "signupUrl": "https://console.apify.com/sign-up"
+    },
+    {
+      "id": "outscraper",
+      "logo": "logos/outscraper.png",
+      "name": "Outscraper",
+      "shortName": "Outscraper",
+      "tagline": "Export local businesses from Google Maps",
+      "listPrice": { "model": "free_plan", "url": "https://outscraper.com/pricing/", "checkedOn": "2026-12-25", "note": "First 500 businesses free every 30 days, then $3 per 1,000." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.outscraper.com"
+      ],
+      "signupUrl": "https://app.outscraper.cloud/login",
+      "keyUrl": "https://app.outscraper.cloud/profile",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.3
+        },
+        "methods": {
+          "start": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One poll reads up to 100 places at $0.003 each: 100 x $0.003 = $0.30. The first 500 places of a month are free at Outscraper; they are counted here all the same.",
+        "billing": "money"
+      }
+    },
+    {
+      "id": "serpapi",
+      "logo": "logos/serpapi.svg",
+      "name": "SerpApi",
+      "shortName": "SerpApi",
+      "tagline": "Search Google Maps for local businesses",
+      "listPrice": { "model": "free_plan", "url": "https://serpapi.com/pricing", "checkedOn": "2026-12-25", "note": "250 searches a month free. Starter from $25 a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "serpapi.com"
+      ],
+      "signupUrl": "https://serpapi.com/users/sign_up",
+      "keyUrl": "https://serpapi.com/manage-api-key",
+      "pricing": {
+        "default": {
+          "maxUsd": 0.125
+        },
+        "methods": {
+          "start": {
+            "maxUsd": 0
+          },
+          "cancel": {
+            "maxUsd": 0
+          }
+        },
+        "note": "One poll runs up to 5 searches of 20 places. A search is $0.025 on the Starter plan ($25 for 1,000): 5 x $0.025 = $0.125. SerpApi takes it from the searches of your plan.",
+        "billing": "credits"
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "medium",
+  "actions": [
+    {
+      "id": "source_google_maps.search",
+      "title": "Search Google Maps",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "source_google_maps.runs.refresh",
+      "title": "Refresh a search run",
+      "effects": [
+        "write",
+        "spend"
+      ]
+    },
+    {
+      "id": "source_google_maps.runs.list",
+      "title": "Search runs",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "source_google_maps.places.list",
+      "title": "Found places",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "source_google_maps.places.import",
+      "title": "Save places as companies",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "source_google_maps.settings.update",
+      "title": "Local leads settings",
+      "effects": [
+        "admin"
+      ]
+    }
+  ],
+  "prospecting": {
+    "sources": [
+      {
+        "id": "gmaps",
+        "title": "Local businesses",
+        "mode": "search",
+        "resultKind": "company",
+        "count": "none",
+        "actions": {
+          "start": "source_google_maps.search",
+          "runs": "source_google_maps.runs.list",
+          "results": "source_google_maps.places.list",
+          "save": "source_google_maps.places.import",
+          "refresh": "source_google_maps.runs.refresh"
+        },
+        "filtersSchemaRef": "schemas/filters.json",
+        "columns": [
+          {
+            "key": "phone",
+            "label": "Phone"
+          },
+          {
+            "key": "website",
+            "label": "Website",
+            "format": "link"
+          },
+          {
+            "key": "address",
+            "label": "Address"
+          },
+          {
+            "key": "country",
+            "label": "Country"
+          }
+        ],
+        "warning": "Collected in the background; this can take a few minutes. Emails are rarely included."
+      }
+    ]
+  },
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "gmaps-settings",
+      "title": "Local leads settings",
+      "view": {
+        "type": "form",
+        "action": "source_google_maps.settings.update",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "maxCostUsdPerRun": {
+              "type": "number",
+              "title": "Stop a search when it has cost more than (USD)",
+              "default": 5,
+              "minimum": 0.01
+            }
+          },
+          "additionalProperties": false
+        },
+        "submitLabel": "Save"
+      }
+    }
+  ],
+  "sourceRights": "user_attested",
+  "migrations": "migrations",
+  "limits": {
+    "default": {
+      "perRun": 500,
+      "maxCostUsdPerRun": 5
+    }
+  },
+  "events": {
+    "emits": [
+      "source_google_maps.search_started",
+      "source_google_maps.imported"
+    ],
+    "consumes": []
+  },
+  "wizard": {
+    "recommendedFor": [
+      "b2b-agency-local",
+      "b2b-freelancer"
+    ],
+    "order": 20
+  }
+}

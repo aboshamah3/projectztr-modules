@@ -1,0 +1,487 @@
+{
+  "manifestVersion": 1,
+  "id": "workflow-rules",
+  "name": "Workflow rules",
+  "summary": "Simple automations: when something happens in your CRM or a signed webhook arrives, send a signed webhook to your other tools.",
+  "version": "1.1.2",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "automate",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "webhook.deliver@1"
+  ],
+  "providers": [
+    {
+      "id": "builtin",
+      "logo": "logos/builtin.svg",
+      "name": "Built-in",
+      "shortName": "Built-in rules",
+      "tagline": "Send a signed webhook when something happens",
+      "listPrice": { "model": "included" },
+      "mode": "code",
+      "recommended": true,
+      "recommendedReason": "Runs inside ProjectZTR: no key, no extra service, signed and retried webhooks",
+      "auth": {
+        "type": "none"
+      },
+      "egress": [
+        "public:*"
+      ],
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Runs inside the product; no vendor charge."
+      }
+    },
+    {
+      "id": "activepieces",
+      "logo": "logos/activepieces.svg",
+      "name": "Activepieces (your own instance)",
+      "shortName": "Activepieces",
+      "tagline": "Send events into your own automation flows",
+      "listPrice": { "model": "free", "note": "Free Cloud plan includes API keys. On your own server they need a paid edition." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "public:*"
+      ],
+      "baseUrlSetting": "activepiecesUrl",
+      "license": "MIT",
+      "signupUrl": "https://www.activepieces.com/",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Your own Activepieces instance or plan; no charge per call."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "migrations": "migrations",
+  "risk": "medium",
+  "limits": {
+    "default": {
+      "perRun": 20
+    }
+  },
+  "events": {
+    "emits": [
+      "workflow_rules.fired",
+      "workflow_rules.delivered",
+      "workflow_rules.delivery_failed"
+    ],
+    "consumes": [
+      "person.created",
+      "person.updated",
+      "reply.received",
+      "enquiry.received",
+      "deal.created",
+      "deal.moved",
+      "deal.won",
+      "enrollment.created",
+      "enrollment.completed",
+      "enrollment.exited",
+      "message.bounced",
+      "import.completed",
+      "webhook.received"
+    ]
+  },
+  "webhooks": [
+    {
+      "slug": "workflow-rules.in",
+      "verify": "hmac-sha256"
+    }
+  ],
+  "actions": [
+    {
+      "id": "workflow_rules.rules.list",
+      "title": "Workflow rules",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "workflow_rules.rules.save",
+      "title": "Save workflow rule",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "workflow_rules.rules.delete",
+      "title": "Delete workflow rule",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "workflow_rules.endpoints.list",
+      "title": "Webhook endpoints",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "workflow_rules.endpoints.save",
+      "title": "Save webhook endpoint",
+      "effects": [
+        "admin"
+      ]
+    },
+    {
+      "id": "workflow_rules.endpoints.delete",
+      "title": "Delete webhook endpoint",
+      "effects": [
+        "admin"
+      ]
+    },
+    {
+      "id": "workflow_rules.endpoints.test",
+      "title": "Send test webhook",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "workflow_rules.deliveries.list",
+      "title": "Webhook deliveries",
+      "effects": [
+        "read"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "settings.automations",
+      "id": "workflow-rules-rules",
+      "title": "Rules",
+      "tab": {
+        "id": "rules",
+        "title": "Rules and webhooks"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "workflow_rules.rules.list"
+        },
+        "columns": [
+          {
+            "key": "name",
+            "label": "Rule"
+          },
+          {
+            "key": "trigger",
+            "label": "When",
+            "format": "badge"
+          },
+          {
+            "key": "actionType",
+            "label": "Then",
+            "format": "badge"
+          },
+          {
+            "key": "actionId",
+            "label": "Action"
+          },
+          {
+            "key": "enabled",
+            "label": "On",
+            "format": "badge"
+          },
+          {
+            "key": "lastOutcome",
+            "label": "Last result",
+            "format": "badge"
+          },
+          {
+            "key": "lastFiredAt",
+            "label": "Last fired",
+            "format": "date"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Delete",
+            "action": "workflow_rules.rules.delete",
+            "args": {
+              "id": "$row.id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.automations",
+      "id": "workflow-rules-rule-form",
+      "title": "New rule",
+      "tab": {
+        "id": "rules",
+        "title": "Rules and webhooks"
+      },
+      "view": {
+        "type": "form",
+        "action": "workflow_rules.rules.save",
+        "submitLabel": "Save rule",
+        "schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "trigger",
+            "actionType"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "trigger": {
+              "type": "string",
+              "title": "When",
+              "enum": [
+                "person.created",
+                "person.updated",
+                "reply.received",
+                "enquiry.received",
+                "deal.created",
+                "deal.moved",
+                "deal.won",
+                "enrollment.created",
+                "enrollment.completed",
+                "enrollment.exited",
+                "message.bounced",
+                "import.completed",
+                "webhook.in"
+              ]
+            },
+            "conditions": {
+              "type": "array",
+              "title": "Only if",
+              "maxItems": 20,
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "op"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "title": "Field (e.g. personId, data.stage)"
+                  },
+                  "op": {
+                    "type": "string",
+                    "title": "Test",
+                    "enum": [
+                      "eq",
+                      "neq",
+                      "exists",
+                      "contains",
+                      "in"
+                    ]
+                  },
+                  "value": {
+                    "title": "Value"
+                  }
+                }
+              }
+            },
+            "actionType": {
+              "type": "string",
+              "title": "Then",
+              "enum": [
+                "webhook"
+              ],
+              "default": "webhook"
+            },
+            "endpointId": {
+              "type": "string",
+              "title": "Webhook endpoint id",
+              "format": "uuid"
+            },
+            "enabled": {
+              "type": "boolean",
+              "title": "On",
+              "default": true
+            },
+            "maxRunsPerHour": {
+              "type": "integer",
+              "title": "At most per hour",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "slot": "settings.automations",
+      "id": "workflow-rules-endpoints",
+      "title": "Webhook endpoints",
+      "tab": {
+        "id": "rules",
+        "title": "Rules and webhooks"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "workflow_rules.endpoints.list"
+        },
+        "columns": [
+          {
+            "key": "name",
+            "label": "Endpoint"
+          },
+          {
+            "key": "url",
+            "label": "URL",
+            "format": "link"
+          },
+          {
+            "key": "enabled",
+            "label": "On",
+            "format": "badge"
+          },
+          {
+            "key": "signingSecretSet",
+            "label": "Signing secret set",
+            "format": "badge"
+          },
+          {
+            "key": "secretCredential",
+            "label": "Secret credential"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Send test",
+            "action": "workflow_rules.endpoints.test",
+            "args": {
+              "id": "$row.id"
+            }
+          },
+          {
+            "label": "Delete",
+            "action": "workflow_rules.endpoints.delete",
+            "args": {
+              "id": "$row.id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "settings.automations",
+      "id": "workflow-rules-endpoint-form",
+      "title": "New webhook endpoint",
+      "tab": {
+        "id": "rules",
+        "title": "Rules and webhooks"
+      },
+      "view": {
+        "type": "form",
+        "action": "workflow_rules.endpoints.save",
+        "submitLabel": "Save endpoint",
+        "schema": {
+          "type": "object",
+          "required": [
+            "name",
+            "url"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "url": {
+              "type": "string",
+              "title": "URL (https, public host)",
+              "format": "uri",
+              "maxLength": 2000
+            },
+            "enabled": {
+              "type": "boolean",
+              "title": "On",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "slot": "settings.automations",
+      "id": "workflow-rules-deliveries",
+      "title": "Deliveries",
+      "tab": {
+        "id": "rules",
+        "title": "Rules and webhooks"
+      },
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "workflow_rules.deliveries.list",
+          "args": {
+            "limit": 50
+          }
+        },
+        "columns": [
+          {
+            "key": "eventType",
+            "label": "Event",
+            "format": "badge"
+          },
+          {
+            "key": "status",
+            "label": "Status",
+            "format": "badge"
+          },
+          {
+            "key": "attempts",
+            "label": "Attempts"
+          },
+          {
+            "key": "lastStatus",
+            "label": "HTTP"
+          },
+          {
+            "key": "lastError",
+            "label": "Error"
+          },
+          {
+            "key": "nextAttemptAt",
+            "label": "Next try",
+            "format": "date"
+          },
+          {
+            "key": "createdAt",
+            "label": "Queued",
+            "format": "date"
+          }
+        ]
+      }
+    }
+  ],
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local"
+    ],
+    "order": 95
+  }
+}

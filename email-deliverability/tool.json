@@ -1,0 +1,219 @@
+{
+  "manifestVersion": 1,
+  "id": "email-deliverability",
+  "name": "Email deliverability",
+  "summary": "Warms up your mailboxes and watches bounces and complaints: a mailbox that bounces or draws complaints too often automatically sends less.",
+  "version": "1.2.0",
+  "coreApi": "^2.1.0",
+  "kind": "hybrid",
+  "category": "send",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [
+    "mailbox.warmup@1"
+  ],
+  "providers": [
+    {
+      "id": "mailreach",
+      "logo": "logos/mailreach.png",
+      "name": "MailReach",
+      "shortName": "MailReach",
+      "tagline": "Warm up mailboxes and see how they score",
+      "listPrice": { "model": "subscription", "amount": 19.5, "currency": "USD", "unit": "mailbox/mo", "url": "https://www.mailreach.co/pricing", "checkedOn": "2026-12-25", "note": "Per warmed mailbox. The API is part of it." },
+      "mode": "api",
+      "recommended": true,
+      "recommendedReason": "Warm-up plus inbox-placement scoring in one tool",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.mailreach.co"
+      ],
+      "signupUrl": "https://www.mailreach.co/",
+      "keyUrl": "https://app.mailreach.co/",
+      "pricing": {
+        "billing": "none",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "MailReach bills $19.50 a month for each warmed mailbox on your plan there; no charge per call."
+      }
+    },
+    {
+      "id": "warmup-inbox",
+      "logo": "logos/warmup-inbox.png",
+      "name": "Warmup Inbox",
+      "shortName": "Warmup Inbox",
+      "tagline": "Warm up new mailboxes before you send",
+      "listPrice": { "model": "free_plan", "url": "https://www.warmupinbox.com/pricing", "checkedOn": "2026-12-25", "note": "Freemium: 15 warm-up emails a week. Basic from $19 per inbox a month." },
+      "mode": "api",
+      "auth": {
+        "type": "api_key"
+      },
+      "egress": [
+        "api.warmupinbox.com"
+      ],
+      "signupUrl": "https://app.warmupinbox.com/signup",
+      "keyUrl": "https://app.warmupinbox.com/account/api-key",
+      "pricing": {
+        "billing": "credits",
+        "default": {
+          "maxUsd": 0
+        },
+        "note": "Starting warm-up takes one free place of your plan, pausing gives it back; no charge per call."
+      }
+    }
+  ],
+  "entry": "dist/index.js",
+  "settings": {
+    "$ref": "./settings.schema.json"
+  },
+  "risk": "medium",
+  "actions": [
+    {
+      "id": "deliverability.refresh",
+      "title": "Check deliverability",
+      "effects": [
+        "write"
+      ]
+    },
+    {
+      "id": "deliverability.status",
+      "title": "Mailbox deliverability",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "deliverability.alerts",
+      "title": "Deliverability alerts",
+      "effects": [
+        "read"
+      ]
+    },
+    {
+      "id": "deliverability.warmup.start",
+      "title": "Start warm-up",
+      "effects": [
+        "write",
+        "outbound",
+        "spend"
+      ]
+    },
+    {
+      "id": "deliverability.warmup.stop",
+      "title": "Stop warm-up",
+      "effects": [
+        "write"
+      ]
+    }
+  ],
+  "ui": [
+    {
+      "slot": "settings.tool",
+      "id": "deliverability-status",
+      "title": "Mailbox deliverability",
+      "view": {
+        "type": "table",
+        "source": {
+          "action": "deliverability.status"
+        },
+        "columns": [
+          {
+            "key": "address",
+            "label": "Mailbox"
+          },
+          {
+            "key": "dns",
+            "label": "DNS"
+          },
+          {
+            "key": "blocklists",
+            "label": "Blocklists",
+            "format": "badge"
+          },
+          {
+            "key": "warmup",
+            "label": "Warm-up",
+            "format": "badge"
+          },
+          {
+            "key": "sent7d",
+            "label": "Sent (7 days)"
+          },
+          {
+            "key": "bounceRate",
+            "label": "Bounce rate"
+          },
+          {
+            "key": "complaintRate",
+            "label": "Complaint rate"
+          },
+          {
+            "key": "dailyCap",
+            "label": "Daily cap"
+          }
+        ],
+        "rowActions": [
+          {
+            "label": "Start warm-up",
+            "action": "deliverability.warmup.start",
+            "args": {
+              "mailboxId": "$row.id"
+            }
+          },
+          {
+            "label": "Stop warm-up",
+            "action": "deliverability.warmup.stop",
+            "args": {
+              "mailboxId": "$row.id"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": "today.cards",
+      "id": "deliverability-alerts",
+      "title": "Mailbox sending less",
+      "view": {
+        "type": "status",
+        "source": {
+          "action": "deliverability.alerts"
+        },
+        "stateKey": "state",
+        "messageKey": "message",
+        "actions": [
+          {
+            "label": "Re-check now",
+            "action": "deliverability.refresh",
+            "args": {}
+          }
+        ]
+      }
+    }
+  ],
+  "migrations": "migrations",
+  "events": {
+    "emits": [
+      "deliverability.cap_lower_requested",
+      "deliverability.mailbox_flagged",
+      "deliverability.mailbox_recovered",
+      "deliverability.warmup_started",
+      "deliverability.warmup_stopped"
+    ],
+    "consumes": [
+      "message.bounced",
+      "message.complained"
+    ]
+  },
+  "wizard": {
+    "recommendedFor": [
+      "b2b-saas",
+      "b2b-agency-local",
+      "b2b-freelancer",
+      "b2b-other"
+    ],
+    "order": 6
+  }
+}

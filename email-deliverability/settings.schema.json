@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Email deliverability settings",
+  "type": "object",
+  "properties": {
+    "minSends": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "default": 20,
+      "title": "Minimum sends before a rate counts",
+      "description": "A mailbox needs at least this many sends in the last 7 days before its bounce or complaint rate can halve its cap."
+    }
+  },
+  "additionalProperties": false
+}

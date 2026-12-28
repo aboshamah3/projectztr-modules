@@ -1,0 +1,27 @@
+{
+  "name": "@ztr/tool-sales-assets",
+  "version": "1.1.3",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ztr/ai": "workspace:*",
+    "@ztr/sdk": "workspace:*",
+    "@marp-team/marp-core": "4.3.1",
+    "@marp-team/marpit": "3.2.2",
+    "drizzle-orm": "0.45.4",
+    "pdfkit": "0.20.2",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@ztr/db": "workspace:*",
+    "tsup": "8.5.1",
+    "@types/pdfkit": "0.17.7"
+  }
+}

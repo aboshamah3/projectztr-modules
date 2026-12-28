@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 1,
+  "id": "personalization",
+  "name": "Personalization and copy",
+  "summary": "Grounded first lines and A/B variants written by your own AI provider with our prompts. Needs the AI key.",
+  "version": "1.1.2",
+  "coreApi": "^2.1.0",
+  "kind": "embedded",
+  "category": "write",
+  "logo": "logos/tool.svg",
+  "license": "Apache-2.0",
+  "provides": [],
+  "providers": [
+    {
+      "id": "ai",
+      "logo": "logos/ai.svg",
+      "pricing": { "billing": "money", "default": { "maxUsd": 0 }, "note": "Uses the workspace AI key; AI calls are priced and reserved by the AI service, not here." },
+      "name": "Your AI provider",
+      "shortName": "Your AI provider",
+      "tagline": "Write personal first lines and messages",
+      "listPrice": { "model": "usage", "note": "Billed by the AI provider whose key you add." },
+      "mode": "api",
+      "auth": { "type": "none" },
+      "egress": ["api.anthropic.com", "api.openai.com"],
+      "requires": ["ai"]
+    }
+  ],
+  "entry": "dist/index.js",
+  "prompts": "prompts",
+  "risk": "low",
+  "actions": [
+    { "id": "personalization.first_line", "title": "Write a first line", "effects": ["read", "spend"] },
+    { "id": "personalization.variants", "title": "Write variants", "effects": ["read", "spend"] }
+  ],
+  "ui": [
+    {
+      "slot": "person.detail.tabs",
+      "id": "personalization-first-line",
+      "title": "First line",
+      "group": "outreach",
+      "view": {
+        "type": "form",
+        "action": "personalization.first_line",
+        "schema": {
+          "type": "object",
+          "properties": { "personId": { "type": "string", "x-context": "personId" } },
+          "required": ["personId"]
+        },
+        "submitLabel": "Write a first line"
+      }
+    }
+  ],
+  "wizard": { "recommendedFor": ["b2b-saas", "b2b-agency-local", "b2b-freelancer", "b2b-other"], "order": 20 }
+}

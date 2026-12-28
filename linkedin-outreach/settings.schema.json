@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LinkedIn outreach settings",
+  "type": "object",
+  "properties": {
+    "dailyInviteCap": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 20,
+      "title": "Automated invites per day (at most 20)"
+    },
+    "unipileDsn": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]+\\.unipile\\.com(:[0-9]{2,5})?$",
+      "title": "Unipile: your API host (DSN), e.g. api8.unipile.com:13851",
+      "description": "Only for an account made before Unipile v2. Leave it empty when your account id starts with acc_."
+    },
+    "unipileAccountId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "Unipile: the id of your connected LinkedIn account",
+      "description": "In the Unipile dashboard, under Accounts. New ones start with acc_."
+    },
+    "heyreachAccountId": {
+      "type": "integer",
+      "minimum": 1,
+      "title": "LinkedIn sender account",
+      "x-options": {
+        "kind": "provider",
+        "resource": "accounts"
+      }
+    },
+    "heyreachCampaignId": {
+      "type": "integer",
+      "minimum": 1,
+      "title": "Campaign leads are added to",
+      "description": "Its connection invite must use the custom field {ztr_note}.",
+      "x-options": {
+        "kind": "provider",
+        "resource": "campaigns",
+        "dependsOn": {
+          "accountId": "heyreachAccountId"
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "linkedinTaskStep": {
+      "title": "LinkedIn task step",
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "title": "Task",
+          "enum": [
+            "visit",
+            "invite",
+            "message"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "title": "Note",
+          "description": "What to write or remember. May use {{first_name}}, {{company}} and {{sender_name}}.",
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "task"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
