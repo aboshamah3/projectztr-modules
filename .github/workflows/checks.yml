@@ -71,7 +71,8 @@ jobs:
       - run: bash .github/secret-scan.sh
       - uses: ./.github/actions/setup
         with:
-          # Before a release a tool may need a package that ProjectZTR does not have yet.
+          # Before a release a tool may need a package that ProjectZTR does not have yet. Without a new package, the
+          # versions in pnpm-lock.yaml are used here too.
           frozen-lockfile: ${{ inputs.release && 'true' || 'false' }}
       - run: pnpm exec turbo run build --filter='./tools/*' --filter=@ztr/cli --concurrency=2
       - name: Pack the tools

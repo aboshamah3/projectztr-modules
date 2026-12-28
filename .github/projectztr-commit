@@ -1,4 +1,4 @@
 # The commit of ProjectZTR that these tools are built and tested with, 40 digits on a line of its own.
 # It must be on the main branch of ProjectZTR or in one of its tags. While there is none, the checks use the newest
 # commit, and a release is refused.
-c08d8b24bfab203678057e1b071638f41e35d81e
+9ab9ce93a7ff231b4070663f51bec41b0d3c4fbd
